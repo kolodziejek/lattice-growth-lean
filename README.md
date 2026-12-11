@@ -6,10 +6,10 @@ This project formalizes the main results of *KPZ and Edwards-Wilkinson scale flu
 
 | Main target | Conclusion | Paper labels |
 | --- | --- | --- |
-| Edwards–Wilkinson | Under affine regression and finite second moments, an exact binomial formula for stationary variance and a sharp characteristic asymptotic of order √(m+n). | `prop:EW-variance`, `cor:EW-characteristic` |
-| Stationary KPZ tails | Under polymer convexity and exponential moments near zero, matching upper and lower bounds for the upper tail on the N⅓ fluctuation scale. | `thm:tails` |
-| Stationary KPZ variance | Under approximate polymer convexity and exponential moments near zero, variance of order N⅔ in the characteristic window. | `thm:variance` |
-| Point-source growth | Under polymer convexity, boundary integrability and a nonempty interior opposite-tilt domain, a mean-square error bound of order L⅔ about the shape in compact characteristic sectors, followed by an almost-sure and L² law of large numbers. | `bf:thm:main`, `bf:cor:lln` |
+| Edwards–Wilkinson | Under affine regression and finite second moments, an exact binomial formula for stationary variance and a sharp characteristic asymptotic of order $\sqrt{m+n}$. | `prop:EW-variance`, `cor:EW-characteristic` |
+| Stationary KPZ tails | Under polymer convexity and exponential moments near zero, matching upper and lower bounds for the upper tail on the $N^{1/3}$ fluctuation scale. | `thm:tails` |
+| Stationary KPZ variance | Under approximate polymer convexity and exponential moments near zero, variance of order $N^{2/3}$ in the characteristic window. | `thm:variance` |
+| Point-source growth | Under polymer convexity, boundary integrability and a nonempty interior opposite-tilt domain, a mean-square error bound of order $L^{2/3}$ about the shape in compact characteristic sectors, followed by an almost-sure and L² law of large numbers. | `bf:thm:main`, `bf:cor:lln` |
 
 Here N is the scale of a stationary endpoint and L is the sum of the two displacement coordinates from the point source. The program includes the product invariant law, Rains–EJS identity, boundary decoupling, nonlinearity dichotomy and cumulant characterization of affine regression. Model-specific examples and conjectures are outside the proof schedule. The [theorem contracts](docs/results.md) give exact hypotheses, inequalities, constants and quantifiers.
 
