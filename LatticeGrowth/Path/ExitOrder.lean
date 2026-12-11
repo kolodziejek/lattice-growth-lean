@@ -127,12 +127,6 @@ theorem drawPath_hasLaw (q : TransitionField) (m n : ℕ) :
     quenchedPathMeasure_singleton]
   rfl
 
-private theorem exit_bounds {m n : ℕ} (π : UpRightPath m n) : π.exit.1 ≤ m ∧ π.exit.2 ≤ n := by
-  induction π with
-  | origin => decide
-  | @east m n π ih => cases n <;> simp_all [UpRightPath.exit]; omega
-  | @north m n π ih => cases m <;> simp_all [UpRightPath.exit]; omega
-
 /-- Two walkers on the same antidiagonal stay ordered all the way to their exits.
 When the endpoints differ, each horizontal coordinate changes by at most one.
 At a common interior endpoint, the ordered thresholds preserve the order. -/
@@ -143,13 +137,13 @@ theorem drawPath_exit_order {q r : TransitionField} (hqr : ∀ i j, q i j ≤ r 
   cases m with
   | zero =>
     simp only [drawPath, UpRightPath.exit_left, Nat.zero_le, true_and]
-    exact (exit_bounds (drawPath r a b u)).2.trans (by omega)
+    exact (drawPath r a b u).exit_le.2.trans (by omega)
   | succ i =>
     cases b with
     | zero =>
       obtain ⟨a, rfl⟩ : ∃ a₀, a = a₀+1 := ⟨a-1, by omega⟩
       simp only [drawPath, UpRightPath.exit_bottom, Nat.zero_le, and_true]
-      exact (exit_bounds (drawPath q (i+1) n u)).1.trans hm
+      exact (drawPath q (i+1) n u).exit_le.1.trans hm
     | succ l =>
       cases a with
       | zero => omega

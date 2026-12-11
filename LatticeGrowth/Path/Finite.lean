@@ -143,6 +143,13 @@ The two coordinates are the horizontal and vertical exits respectively. -/
 @[simp] theorem exit_bottom (m : ℕ) : (bottom m).exit = (m,0) := by cases m <;> rfl
 @[simp] theorem exit_left (n : ℕ) : (left n).exit = (0,n) := by cases n <;> rfl
 
+/-- Both exit coordinates stay within the endpoint rectangle (`eq:path-boundary-exits`). -/
+theorem exit_le {m n : ℕ} (π : UpRightPath m n) : π.exit.1 ≤ m ∧ π.exit.2 ≤ n := by
+  induction π with
+  | origin => decide
+  | @east m n π ih => cases n <;> simp_all [UpRightPath.exit]; omega
+  | @north m n π ih => cases m <;> simp_all [UpRightPath.exit]; omega
+
 /-- The interior vertices in backward traversal order, including an interior starting
 point and ending before the first axis vertex. -/
 @[expose] def interior : {m n : ℕ} → UpRightPath m n → List (ℕ × ℕ)
