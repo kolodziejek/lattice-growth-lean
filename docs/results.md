@@ -1,6 +1,6 @@
 # Principal results and proof contracts
 
-The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. All entries on this page are proof targets.
+The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. The boundary-decoupling characterization is checked. The fluctuation results and remaining structural classifications are proof targets.
 
 ## Shared notation
 
@@ -15,7 +15,7 @@ $$
 
 ## Structural results
 
-**Boundary decoupling** (`prop:decoupling-characterization`). For arbitrary boundary probability laws, simultaneous almost-sure additivity $H_{m,n}=H_{m,0}+H_{0,n}$ on the quadrant is equivalent to $X=g(V)$ almost surely for some Borel $g$, and to a point-mass conditional law for $\rho$-almost every gap. The median selects $g$ measurably. Checking the $(1,1)$ update tests whether two conditionally independent samples agree. This result can proceed once the field and the conditional resampling lemma exist.
+**Boundary decoupling** (`prop:decoupling-characterization`). For arbitrary boundary probability laws, simultaneous almost-sure additivity $H_{m,n}=H_{m,0}+H_{0,n}$ on the quadrant is equivalent to $X=g(V)$ almost surely for some Borel $g$, and to a point-mass conditional law for $\rho$-almost every gap. The proof selects a measurable factor by Fubini, then compares the conditional law with the corresponding Dirac kernel. The pointwise height recursion transfers the one-cell criterion to all sites on a single full event. `ConditionalUpdate.boundary_decoupling` uses the canonical product environment. The transferable version `boundary_decoupling_of_cell_laws` takes the one-cell input laws verified for any independent realization of the manuscript's inputs. [Checked theorem](../LatticeGrowth/Model/Decoupling.lean)
 
 **Nonlinearity** (`prop:cumulant-dichotomy`). Require both laws to be nondegenerate with finite third *absolute* moments. Here the third cumulant is the third centered moment. The CGF derivative description applies in the exponential moment domain. Under C, $C_3=\kappa_3(\mu)/a+\kappa_3(\nu)/b\ge0$. Vanishing is equivalent to every $\theta_u$ being affine on the gap support and equivalent to the Gaussian pair or to translated oppositely signed independent gamma variables of common scale, up to simultaneous reflection. Under APC, $C_3>0$.
 

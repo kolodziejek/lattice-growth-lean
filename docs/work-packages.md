@@ -2,7 +2,7 @@
 
 The IDs below are the common vocabulary for issues, branches and handoffs. Each module path is relative to `LatticeGrowth/`; it is a proposed ownership boundary until the first implementation lands. The source of a claim is the TeX label in the row. The [foundation contracts](foundations.md) and [result contracts](results.md) give the proof steps and the hypotheses that travel with each handoff.
 
-**Starting state.** `Height.lean` implements the deterministic field. All packages below are open at bootstrap. GitHub issues track assignments and merged PRs track completion. A row with several outputs can produce several PRs. Record the exact declaration delivered before a downstream contributor imports it.
+**Checked packages.** QNT, FIB, ENV, UPD and DEC have landed in this source tree. The one-cell corner replacement needed by STAT, the local opposite-tilt identity needed by COUP, and the 1-Lipschitz consequence of M needed by SLOPE are also available. The [foundation contracts](foundations.md) link the entry points. GitHub issues track assignments and merged PRs track completion. A row with several outputs can produce several PRs. Record the exact declaration delivered before a downstream contributor imports it.
 
 ## Independent starts
 
@@ -10,7 +10,7 @@ The IDs below are the common vocabulary for issues, branches and handoffs. Each 
 | --- | --- | --- | --- |
 | QNT | `Probability/Quantile` | `eq:def-quantile` | Lower real quantile for an interior uniform level. Prove the CDF threshold equivalence, then left continuity in the level, inverse transform, closed-support membership and joint measurability for a Markov kernel. Test a law with atoms. |
 | FIB | `Probability/GapKernel` | `eq:sigma-v` | Realize a scalar conditional kernel for (gap, horizontal increment) with support on every valid fiber. Prove the support/Borel and measurable selector lemmas first. Keep both statements about null fibers and ordinary disintegration. |
-| ENV | `Model/Environment` | `def:field` | Lift the existing deterministic height to independent boundary and interior coordinates. Prove finite-rectangle dependence and measurability for a measurable cell rule. Give the canonical product-space realization or a law-transfer lemma for general independent inputs. |
+| ENV | `Model/BoundaryInputs`, `Model/HeightEnvironment` | `def:field` | Lift the existing deterministic height to independent boundary and interior coordinates. Prove finite-rectangle dependence and measurability for a measurable cell rule. Give the canonical product-space realization or a law-transfer lemma for general independent inputs. |
 | PATH | `Path/Finite` | `def:Q`, `lem:Q-recursion` | Build and normalize the finite backward path measure for arbitrary transition probabilities. Characterize the first-axis payoff by its recursion. Test the origin and single-axis endpoints. |
 | TILT | `Probability/Tilt` | `eq:tilts`, `eq:exp_tilt`, `eq:Delta_s` | Connect tilting to mathlib's density and integrability domain. Identify the first two CGF derivatives with the tilted mean and variance. Then prove third/fourth derivative and uniform interior-compact estimates. |
 | BIN | `EW/Binomial` | `eq:EW-binomial-variance`, `eq:gLp` | Solve the two-axis recursion by the binomial absolute deviation and check the boundary values. Split the sharp scalar estimate from this first PR. Its proof needs the order of the remainder at the mean and away from it. |
@@ -18,7 +18,7 @@ The IDs below are the common vocabulary for issues, branches and handoffs. Each 
 | WALK | `Analysis/WeightedWalk` | `lem:seppalainen-boundary-extraction`, `bf:lem:walk` | Establish the required finite L² and L⁴ maximal estimates. Supply the monotone boundary-weight estimate to VEXIT and the dyadic estimate to PCUT. Random weights can depend on the walk. |
 | MGF | `Analysis/CubicMGF` | `prop:tails-mgf`, `eq:upper-tail` | Convert two-sided cubic MGF control for a centered variable into the two bounds for its upper tail. State the real parameter interval explicitly, including the factor of two for the second-moment argument. |
 
-Prioritize QNT, FIB, ENV and PATH for the first four proof contributors. TILT, BIN, ORTH, WALK and MGF can start as soon as additional contributors are available. Each owns a different file and can return a checked first lemma without importing another row of this table.
+PATH, TILT, BIN, ORTH, WALK and MGF remain independent assignments. A contributor to STAT can now start the path induction using the existing product environment and `ConditionalUpdate.measurePreserving_cell_with_remainder`.
 
 ## Integration and theorem packages
 
@@ -28,7 +28,7 @@ In the Needs column an ID refers to the relevant interface from that package. Fo
 | --- | --- | --- | --- |
 | UPD | `Model/Update` | QNT, FIB | From the fiber-supported lower quantile derive the paired update, the Burke pushforward `prop:resampling`(i), and comparison of genuine versions (a single full set of gaps for all levels). |
 | STAT | `Model/Stationarity` | ENV, UPD | Prove the corner-flip invariant including unused bulk uniforms, then path independence and translation invariance in law, `prop:down-right` and `prop:stationarity`. Export the incoming-gap law and full-quadrant a.s. version agreement. |
-| DEC | `Model/Decoupling` | STAT | Prove the three-way equivalence in `prop:decoupling-characterization` using one cell and conditional independence. |
+| DEC | `Model/Decoupling` | ENV, UPD | Checked as `ConditionalUpdate.boundary_decoupling`. One cell gives necessity. Countably many local probability-one identities give simultaneous additivity of the field. |
 | COUP | `Model/Coupling` | STAT, TILT, QNT | Use shared uniforms and a fixed kernel for all admissible tilt pairs. Factor the opposite-tilt density through the gap, `cor:opposite-tilts`, and derive pathwise ordering of tilted boundary increments. |
 | IDENT | `Stationary/Identities` | STAT, COUP | Export the rectangle product law, mean and covariance formulas `prop:moments`, and the finite-boundary change of measure `prop:rains-ejs`. Land the untilted moment formulas as soon as STAT is available. |
 | SLOPE | `Analysis/UpdateSlope` | UPD | Define M and C for the chosen map, prove `lem:convexity-implies-monotonicity`, the extension across gaps under M, the measurable one-sided slope `lem:slope-regularity`, and supporting slopes under C. |
