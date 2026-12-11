@@ -9,4 +9,6 @@ public import LatticeGrowth.Model.RegularVersion
 public import LatticeGrowth.Model.StationaryTilts
 public import LatticeGrowth.Model.TiltMonotonicity
 public import LatticeGrowth.Probability.RandomizedInversion
+public import LatticeGrowth.Stationary.BoundaryResponse
 public import LatticeGrowth.Stationary.RainsEJS
+public import LatticeGrowth.Stationary.TiltedVarianceLower
