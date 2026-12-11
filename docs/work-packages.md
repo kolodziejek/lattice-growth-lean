@@ -2,7 +2,7 @@
 
 The IDs below are the common vocabulary for issues, branches and handoffs. Each module path is relative to `LatticeGrowth/`; it is a proposed ownership boundary until the first implementation lands. The source of a claim is the TeX label in the row. The [foundation contracts](foundations.md) and [result contracts](results.md) give the proof steps and the hypotheses that travel with each handoff.
 
-**Checked packages.** QNT, FIB, ENV, UPD, STAT, DEC, COUP and IDENT have checked declarations in this source tree. The 1-Lipschitz consequence of M is available to SLOPE. The [foundation contracts](foundations.md) and [result contracts](results.md) link the proofs. GitHub issues track assignments and merged PRs track completion.
+**Checked packages.** QNT, FIB, ENV, UPD, STAT, DEC, COUP, IDENT, BIN and EW have checked declarations in this source tree. The 1-Lipschitz consequence of M is available to SLOPE. The [foundation contracts](foundations.md) and [result contracts](results.md) link the proofs. GitHub issues track assignments and merged PRs track completion.
 
 ## Independent starts
 
@@ -13,12 +13,12 @@ The IDs below are the common vocabulary for issues, branches and handoffs. Each 
 | ENV | `Model/BoundaryInputs`, `Model/HeightEnvironment` | `def:field` | Lift the existing deterministic height to independent boundary and interior coordinates. Prove finite-rectangle dependence and measurability for a measurable cell rule. Give the canonical product-space realization or a law-transfer lemma for general independent inputs. |
 | PATH | `Path/Finite` | `def:Q`, `lem:Q-recursion` | Build and normalize the finite backward path measure for arbitrary transition probabilities. Characterize the first-axis payoff by its recursion. Test the origin and single-axis endpoints. |
 | TILT | `Probability/Tilt` | `eq:tilts`, `eq:exp_tilt`, `eq:Delta_s` | Connect tilting to mathlib's density and integrability domain. Identify the first two CGF derivatives with the tilted mean and variance. Then prove third/fourth derivative and uniform interior-compact estimates. |
-| BIN | `EW/Binomial` | `eq:EW-binomial-variance`, `eq:gLp` | Solve the two-axis recursion by the binomial absolute deviation and check the boundary values. Split the sharp scalar estimate from this first PR. Its proof needs the order of the remainder at the mean and away from it. |
+| BIN | `EW/Binomial` | `eq:EW-binomial-variance`, `eq:gLp` | Checked as `eq_mul_binomialDeviation`, including both axes. The central mass, median and displacement estimates are checked in `EW/BinomialLocal`, `EW/BinomialMedian` and `EW/BinomialShift`. |
 | ORTH | `Analysis/ConvexOrthogonality` | `lem:convex-orthogonality` | Prove positivity of the quadratic moment and its equality case with sign changes at the endpoints of the negative sublevel interval. Give the weighted integrability hypotheses explicitly. |
 | WALK | `Analysis/WeightedWalk` | `lem:seppalainen-boundary-extraction`, `bf:lem:walk` | Establish the required finite L² and L⁴ maximal estimates. Supply the monotone boundary-weight estimate to VEXIT and the dyadic estimate to PCUT. Random weights can depend on the walk. |
 | MGF | `Analysis/CubicMGF` | `prop:tails-mgf`, `eq:upper-tail` | Convert two-sided cubic MGF control for a centered variable into the two bounds for its upper tail. State the real parameter interval explicitly, including the factor of two for the second-moment argument. |
 
-PATH, TILT, BIN, ORTH, WALK and MGF remain independent assignments. For EW, use the stationary incoming-gap law and the moment identities to derive the affine-regression variance recursion. For variance response, use the finite-boundary change of measure as the starting point for differentiating expectations.
+PATH, TILT, ORTH, WALK and MGF remain independent assignments. The EW variance recursion, exact binomial solution and characteristic error bound are checked. For variance response, use the finite-boundary change of measure as the starting point for differentiating expectations.
 
 ## Integration and theorem packages
 
@@ -39,8 +39,8 @@ In the Needs column an ID refers to the relevant interface from that package. Fo
 | BAR | `Path/ExponentialComparison` | CMP, CURV | Iterate local inequalities over paths. Export the exact boundary comparison and its localized APC version with the bad-event term, `lem:exponential-boundary-comparison`, `lem:variance-barrier`. |
 | C3 | `Stationary/Nonlinearity` | ORTH, CURV, UPD | For two nondegenerate laws with finite third absolute moments, prove `prop:cumulant-dichotomy`(i)(a)↔(b), nonnegativity and (ii). Under APC, exclude binary affine slopes by product independence. Deliver strict positivity separately from the classification. |
 | CLASS | `Stationary/AffineClassification` | C3 | Prove (i)(b)↔(c) of `prop:cumulant-dichotomy` using the full-support and finite-endpoint cases. A separate library proof for each characterization can proceed earlier. |
-| AR | `EW/Regression` | UPD, TILT | Define the a.s. conditional-mean hypothesis on the product law as soon as the kernel types settle. Prove the CGF and all-cumulants equivalence `prop:EW-affine-regression` independently of the variance proof. |
-| EW | `EW/Variance` | STAT, BIN, AR (definition) | Condition on predecessor heights, prove the variance recursion, then identify the binomial formula `prop:EW-variance`. With the sharp part of BIN, deduce `cor:EW-characteristic`. |
+| AR | `EW/Regression` | UPD, TILT | The intrinsic conditional-mean hypothesis and its equivalence with the averaged cell rule are in `EW/AffineRegression`. Prove the CGF and all-cumulants equivalence `prop:EW-affine-regression` independently of the variance proof. |
+| EW | `EW/Variance` | STAT, BIN, AR (definition) | Checked as `heightVariance_succ_succ` and `heightVariance_eq_binomial`. The sharp estimate in `cor:EW-characteristic` is checked as `ConditionalUpdate.heightVariance_characteristic`. |
 | PCEXIT | `KPZ/ExactExit` | IDENT, BAR, TILT | Obtain the uniform stationary exit exponential moment `lem:tails-exit` first, then the coupled boundary perturbation estimate `lem:tails-boundary`. PSINPUT consumes only the exit estimate. |
 | TAIL | `KPZ/ModerateDeviations` | PCEXIT, C3, MGF | Obtain upper and lower bounds on the centered MGF in `prop:tails-mgf`, then `thm:tails` on its full deviation interval. |
 | LOCAL | `KPZ/Localization` | IDENT, BAR, TILT | Bound the complement of the good event uniformly under stationary tilts and prove the localized master exit estimate `prop:variance-localization`, `prop:variance-master`. |
@@ -80,7 +80,7 @@ The following starting points were located in the pinned mathlib tree. They iden
 | QNT, FIB | `Mathlib.Probability.CDF`, `Mathlib.Probability.Kernel.CondDistrib` | The threshold lemma for lower quantiles, joint measurability and the measurable exceptional-fiber repair. |
 | TILT, AR | `Mathlib.Probability.Moments.Tilted`, `Mathlib.Probability.Moments.MGFAnalytic`, `Mathlib.Probability.Moments.ComplexMGF` | CGF derivatives on the correct signed tilt domain, uniqueness for the signed residual measure, constants uniform on compact subintervals. |
 | WALK | `MeasureTheory.maximal_ineq` in `Mathlib.Probability.Martingale.OptionalStopping` | Derive the precise strong L² and L⁴ bounds for the finite walk, or prove them directly. |
-| BIN | `Mathlib.Probability.Distributions.Binomial`, `Mathlib.Analysis.SpecialFunctions.Stirling` | De Moivre's identity, the relative Stirling error and the quantitative central binomial CDF estimate. |
+| BIN | `Mathlib.Probability.Distributions.Binomial`, `Mathlib.Analysis.SpecialFunctions.Stirling` | The local proofs now include De Moivre’s identity, the relative Stirling error and the quantitative central binomial CDF estimate. |
 | CLASS | Kagan–Linnik–Rao, Theorem 3.1.1 (`KLR`), and Lukacs (1955, `Lukacs55`) | Verify exact independence, positivity and nondegeneracy hypotheses for Darmois–Skitovich and Lukacs. Prove or import a checked version. The other headline results can advance through C3. |
 | MGF | The proof following `prop:tails-mgf` cites LS23, Proposition A.1 | Formalize exactly the finite-interval implication needed here, using exponential Markov and Paley–Zygmund or an equivalent second-moment calculation. |
 
