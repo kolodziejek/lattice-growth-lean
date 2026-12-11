@@ -10,6 +10,8 @@ Propositions 2.8 and 2.9 give mutual independence along every deterministic down
 
 **Backward paths.** For any fixed array of down-step probabilities, the edge products define a probability law on complete paths. Lean verifies the boundary-payoff representation and comparison, a coupling that orders both exit coordinates, and the exit translations. For a random array, stationarity of its joint law gives the manuscript’s exit duality in distribution. [Path law and recursion](LatticeGrowth/Path/Finite.lean) · [Ordered exits](LatticeGrowth/Path/ExitOrder.lean) · [Translation and duality](LatticeGrowth/Path/ExitTranslation.lean)
 
+**The model’s transition probabilities.** Under (M), the attainable gaps form a closed set. Interpolating the chosen quantile across its gaps gives a measurable upper Dini slope in $[0,1]$. At a finite greatest gap the model uses the left slope. Regular conditional-quantile versions yield the same routing rule, even at exceptional gaps. On the common-uniform coupling, the entire transition field is stationary under every admissible opposite tilt, and the two exit translations and exit duality hold for the resulting quenched path law. [Slope construction](LatticeGrowth/Analysis/UpdateSlope.lean) · [Isolated and accumulation points](LatticeGrowth/Analysis/GapSlopeLimits.lean) · [Stationary path law](LatticeGrowth/Stationary/DiniPaths.lean)
+
 **Edwards–Wilkinson variance.** Under affine regression and finite second moments, Lean verifies the two-neighbor variance recursion and its exact solution at every endpoint, given by $\operatorname{Var}(H_{m,n})=(a+b)\mathbb E|B_{m+n}-n|$, where $a,b$ are the boundary variances and $B_L$ has the binomial law with success probability $a/(a+b)$. For nondegenerate boundary laws the proof also gives the sharp characteristic-direction estimate, with the paper’s leading constant and a uniform error of order $(1+(ma-nb)^2)/\sqrt{m+n}$. [Sharp estimate](LatticeGrowth/EW/Characteristic.lean) · [Conditional regression](LatticeGrowth/EW/AffineRegression.lean) · [Exact variance](LatticeGrowth/EW/Variance.lean)
 
 | Main target | Conclusion | Paper labels |
@@ -24,7 +26,7 @@ Here N is the scale of a stationary endpoint and L is the sum of the two displac
 ## Start a contribution
 
 1. Read the [pinned manuscript and reading-copy instructions](manuscript/README.md). The tag `manuscript-v4-b` identifies the supplied working draft.
-2. Choose a [proof package](docs/work-packages.md) and check the [open issues](https://github.com/kolodziejek/lattice-growth-lean/issues). TILT, ORTH, WALK and MGF have independent starting points. The next path comparison needs SLOPE’s measurable upper Dini derivative of the chosen update. The stationary KPZ tail and variance bounds and the point-source results remain open.
+2. Choose a [proof package](docs/work-packages.md) and check the [open issues](https://github.com/kolodziejek/lattice-growth-lean/issues). TILT, ORTH, WALK and MGF have independent starting points. The upper Dini transition law is available for the convex path comparisons. The stationary KPZ tail and variance bounds and the point-source results remain open.
 3. Use the [shared mathematical interfaces](docs/foundations.md) and [contribution workflow](CONTRIBUTING.md). The [agent brief](AGENTS.md) includes a portable prompt and return format for external proof models.
 
 ## Build and check

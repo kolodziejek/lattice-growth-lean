@@ -22,6 +22,10 @@ namespace LatticeGrowth
 noncomputable def lowerQuantile (μ : Measure ℝ) (u : ℝ) : ℝ :=
   if u ∈ Ioo (0 : ℝ) 1 then sInf {x : ℝ | u ≤ cdf μ x} else 0
 
+/-- The total representative uses zero at every level outside the sampling interval. -/
+theorem lowerQuantile_of_notMem (μ : Measure ℝ) {u : ℝ} (hu : u ∉ Ioo (0 : ℝ) 1) :
+    lowerQuantile μ u = 0 := by simp [lowerQuantile, hu]
+
 /-- Threshold characterization in `eq:def-quantile`; atoms need no special convention. -/
 theorem lowerQuantile_le_iff (μ : Measure ℝ) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) (x : ℝ) :
     lowerQuantile μ u ≤ x ↔ u ≤ cdf μ x := by
