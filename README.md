@@ -2,7 +2,9 @@
 
 This project formalizes the main results of *KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models* by Bartosz Kołodziejek, Evan Sorensen and Xiaolin Zeng. The authors construct a stationary lattice growth rule from two boundary laws. The formalization follows how assumptions on that rule lead to different fluctuation scales.
 
-**Current proof status.** Lean checks the deterministic height construction, both boundary recursions, the paired square update, preservation of admissible edge supports, uniqueness, and invariance under extensions of the update outside attainable gaps. The probabilistic construction, structural results and four fluctuation targets below are open. [Checked declarations](LatticeGrowth/Height.lean)
+**Checked in Lean.** Proposition 2.2 proves that the conditional-quantile update preserves the product law of two independent boundary increments and admits a randomized inverse, including for atomic laws. Proposition 2.12 characterizes exactly when the whole height field is the sum of its two boundary heights. The construction provides a supported kernel for every pair of real probability laws and realizes the independent inputs on a product space. [Forward update](LatticeGrowth/Model/Update.lean) · [Randomized inverse](LatticeGrowth/Probability/RandomizedInversion.lean) · [Boundary decoupling](LatticeGrowth/Model/Decoupling.lean)
+
+The four fluctuation targets below are open. The next stationarity proof can use the checked corner-replacement identity with an arbitrary independent remainder. It still needs to organize successive replacements along a down-right path.
 
 | Main target | Conclusion | Paper labels |
 | --- | --- | --- |
@@ -16,7 +18,7 @@ Here N is the scale of a stationary endpoint and L is the sum of the two displac
 ## Start a contribution
 
 1. Read the [pinned manuscript and reading-copy instructions](manuscript/README.md). The tag `manuscript-v4-b` identifies the supplied working draft.
-2. Choose a [proof package](docs/work-packages.md) and check the [open issues](https://github.com/kolodziejek/lattice-growth-lean/issues). QNT, FIB, ENV and PATH are the first four independent assignments.
+2. Choose a [proof package](docs/work-packages.md) and check the [open issues](https://github.com/kolodziejek/lattice-growth-lean/issues). STAT can build on the checked update and environment. PATH, TILT, BIN, ORTH, WALK and MGF have independent starting points.
 3. Use the [shared mathematical interfaces](docs/foundations.md) and [contribution workflow](CONTRIBUTING.md). The [agent brief](AGENTS.md) includes a portable prompt and return format for external proof models.
 
 ## Build and check
@@ -24,11 +26,11 @@ Here N is the scale of a stationary endpoint and L is the sum of the two displac
 Install Lean's toolchain manager [elan](https://github.com/leanprover/elan). From the repository root run
 
 ```sh
-lake exe cache get Mathlib.Basic.Real.Basic Mathlib.Tactic.Abel
+lake exe cache get
 scripts/check.sh
 ```
 
-The cache command fetches the compiled mathlib imports used by the initial library. `lake exe cache get` fetches the full mathlib cache when working across additional modules. Lake uses Lean 4.35.0, mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`, and the committed dependency manifest. The check verifies the source hashes, builds the library and inspects the transitive axioms of every project declaration in the root import closure. It also checks that every library module is reachable from the root.
+The cache command downloads precompiled mathlib dependencies. CI narrows the download to the imported modules. Lake uses Lean 4.35.0, mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`, and the committed dependency manifest. The check verifies the source hashes, builds the library and inspects the transitive axioms of every project declaration in the root import closure. It also checks that every library module is reachable from the root.
 
 ## License and manuscript
 
