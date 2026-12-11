@@ -1,0 +1,88 @@
+# Principal results and proof contracts
+
+The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. All entries on this page are proof targets.
+
+## Shared notation
+
+Take independent $X\sim\mu$ and $Y\sim\nu$, put $V=X-Y$ and $\rho=\mathrm{Law}(V)$. All fluctuation targets require **both** boundary laws to be nondegenerate. Write $a=\mathrm{Var}(X)$, $b=\mathrm{Var}(Y)$ and $p=a/(a+b)$ where second moments exist. $H$ denotes the stationary field at zero tilt. Write $K_\eta(t)=\log\int e^{tx}\,d\eta$, $D(\eta)$ for its finite MGF domain, and $\mathcal J=\operatorname{int}(D(\mu)\cap(-D(\nu)))$. At a stationary tilt $(s,-s)$ in this interval,
+
+$$
+\Delta_s(m,n)=mK_\mu''(s)-nK_\nu''(-s),\qquad
+\chi(s)=K_\nu''(-s)/K_\mu''(s).
+$$
+
+`def:window` means $0<c_0\le C_0$, $A\ge0$, $N\ge1$, integer coordinates $m,n\ge0$, $c_0N\le\max(m,n)\le C_0N$, and $|\Delta_s(m,n)|\le AN^{2/3}$. Use real scales and deviation parameters where the manuscript states inequalities and natural indices for lattice coordinates. Choose constants before quantifying over endpoints, scale and deviation.
+
+## Structural results
+
+**Boundary decoupling** (`prop:decoupling-characterization`). For arbitrary boundary probability laws, simultaneous almost-sure additivity $H_{m,n}=H_{m,0}+H_{0,n}$ on the quadrant is equivalent to $X=g(V)$ almost surely for some Borel $g$, and to a point-mass conditional law for $\rho$-almost every gap. The median selects $g$ measurably. Checking the $(1,1)$ update tests whether two conditionally independent samples agree. This result can proceed once the field and the conditional resampling lemma exist.
+
+**Nonlinearity** (`prop:cumulant-dichotomy`). Require both laws to be nondegenerate with finite third *absolute* moments. Here the third cumulant is the third centered moment. The CGF derivative description applies in the exponential moment domain. Under C, $C_3=\kappa_3(\mu)/a+\kappa_3(\nu)/b\ge0$. Vanishing is equivalent to every $\theta_u$ being affine on the gap support and equivalent to the Gaussian pair or to translated oppositely signed independent gamma variables of common scale, up to simultaneous reflection. Under APC, $C_3>0$.
+
+1. Prove `lem:convex-orthogonality` independently. An integrable convex $h$ orthogonal to $1,V$ has $\mathbb E[V^2 h(V)]\ge0$ under $\mathbb E[(1+V^2)|h(V)|]<\infty$, with equality exactly when $h(V)=0$ almost surely. Include atoms at the two possible sign-change endpoints.
+2. Apply it to the normalized affine combination of the two conditional means in `eq:cumulant-convex-moment`. When $C_3=0$, extend affine regression to the whole support by continuity. The midpoint convexity defects for $\theta_u$ are nonnegative and integrate to zero. Left continuity in the lower-quantile level upgrades this to every $u\in(0,1)$.
+3. Give the classification its own proof package. On full real support the affine quantiles have a common slope $p\in(0,1)$. Two independent linear forms lead to the Darmois–Skitovich characterization. At a finite endpoint write the shifted nonnegative variables as $(BW,(1-B)W)$ in law with $B$ independent of $W$. Prove positivity of both variables first, then apply Lukacs' characterization. Use a reflected *joint law* for a finite right endpoint to avoid a pointwise lower-quantile identity at atoms. Verify reverse implications using third cumulants. Each external characterization needs a checked theorem or a local proof.
+4. A shorter route to the strict APC part is available for independent proof review. If $C_3=0$, step 2 gives $\theta_U(v)=A+ Bv$ with $0\le B\le1$, where $(A,B)$ is a measurable function of $U$, independent of $V$. Recover the coefficients by evaluating at two distinct gaps. For fixed $u$ and two ordered gaps at distance $h>0$, $r^{-2}\log\mathcal B_{r,u}\to B(u)(1-B(u))h^2/2$. APC bounds it above by $C_{\rm APC}r$ for all sufficiently small $r$. Hence $B\in\{0,1\}$. Put $m=\mathbb E V$ and $D=A+Bm$. The resampled independent outputs are $X'=D+B(V-m)$ and $Y'=D-m-(1-B)(V-m)$. Independence from the centered gap and $B(1-B)=0$ give $0=\operatorname{Cov}(X',Y')=\operatorname{Var}(D)$. Thus $D=d$ is constant a.s., and $(X'-d)(Y'-d+m)=0$ a.s. Independence and nondegeneracy give positive probability to both factors being nonzero simultaneously, a contradiction. This proof cut avoids putting the two external classification theorems on the KPZ critical path. Its Lean implementation is open.
+
+**Affine regression** (`prop:EW-affine-regression`). Under exponential moments for both laws about zero, AR is equivalent to proportional centered cumulant-generating functions of $-Y$ and $X$ near zero, with factor $b/a$, and to $C_k=0$ for every $k\ge3$, where $C_k=\kappa_k(\mu)/a+(-1)^{k+1}\kappa_k(\nu)/b$. AR itself is $\mathbb E[X\mid V]=\mathbb E X+p(V-\mathbb EV)$ almost surely. Use a finite signed measure on $V$ weighted by the regression residual, uniqueness of its bilateral Laplace transform, and analyticity for the Taylor coefficients. A zero third cumulant alone is insufficient here. This characterization and the EW variance proof can run in parallel.
+
+## Four fluctuation results
+
+### Edwards–Wilkinson variance
+
+**Target.** `prop:EW-variance` assumes AR and finite second moments. On the axes the variances are $ma$ and $nb$. For every $m,n\ge0$,
+
+$$
+\mathrm{Var}(H_{m,n})=(a+b)\,\mathbb E|B_{m+n}-n|,\qquad B_L\sim\mathrm{Bin}(L,p).
+$$
+
+For $m,n\ge1$, `cor:EW-characteristic` gives a constant $C=C(\mu,\nu)$ such that with $L=m+n$,
+
+$$
+\left|\mathrm{Var}(H_{m,n})-\sqrt{2abL/\pi}\right|
+\le C(1+\Delta_0(m,n)^2)/\sqrt L .
+$$
+
+**Proof split.** Condition on the two predecessor heights using the independent interior uniform and the stationary one-vertex gap law. Deduce the covariance relation and the $(1-p,p)$ variance recursion. Independently solve the deterministic recursion by binomial convolution, including $B_0=0$ and both axes. For the sharp bound use De Moivre's identity for $\mathbb E|B_L-Lp|$, the local Stirling estimate with relative error $O(1/L)$, and a uniform binomial CDF estimate with error $O(1/\sqrt L)$ in the integral from $Lp$ to $n$. A qualitative CLT alone cannot certify this remainder. Either certify a suitable Berry–Esseen theorem or prove the specialized CDF estimate. The variance proof uses neither M nor a regularity assumption on $\rho$. The distinct exit-law results `lem:AR-annealed-path` and `cor:affine-exits` additionally require M and absence of a singular-continuous component. They are outside the four headline targets.
+
+### Stationary upper-tail moderate deviations
+
+**Target.** `thm:tails` assumes PC with parameter $\gamma>0$ and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$. In the characteristic window at zero tilt there are $c,C>0$ such that for every $N\ge1$ and $1\le t\le cN^{2/3}$,
+
+$$
+c e^{-Ct^{3/2}}\le\mathbb P(H_{m,n}-\mathbb EH_{m,n}\ge tN^{1/3})\le C e^{-ct^{3/2}} .
+$$
+
+**Proof split.** Use `lem:tails-exit` (annealed exponential moment of the horizontal exit, uniform on an interior tilt interval), `lem:tails-boundary` (finite coupled boundary response), the Rains–EJS identity, and $C_3>0$ to prove `prop:tails-mgf`. It gives $c\exp(cN\lambda^3)\leq \mathbb E[\exp(\lambda(H-\mathbb EH))]\leq C\exp(CN\lambda^3)$, for $0\le\lambda\le\lambda_0$. Track the fourth-order Taylor remainder and absorb $N^{2/3}\lambda^2$ into an arbitrarily small multiple of $N\lambda^3$ plus a constant. Prove the generic MGF-to-tail step separately using exponential Markov and a second-moment bound for $e^{\lambda(H-\mathbb EH)}$. Check $2\lambda\le\lambda_0$ when choosing $\lambda$ proportional to $\sqrt t\,N^{-1/3}$. Both inequalities concern the **upper** tail.
+
+### Stationary characteristic variance
+
+**Target.** `thm:variance` assumes APC and the same exponential moment condition at zero. There are $c,C>0$ and $N_0$ such that $cN^{2/3}\le\mathrm{Var}(H_{m,n})\le CN^{2/3}$ for $N\ge N_0$ and all endpoints in the zero-tilt window. Any constants controlling localization may depend on the APC parameters.
+
+**Upper-bound package.** Combine `lem:variance-barrier` and `prop:variance-localization`. The pathwise exponential correction is proportional to $(m+n)r^3$ and the exceptional probability has a prefactor $mn$. Use exit translation, ordered coupled tilts and the Rains–EJS identity to prove `prop:variance-master`. Sum at $\epsilon\asymp N^{-1/3}$ to bound the horizontal exit mean. The two variance–exit identities in `prop:varbound`, with fourth-moment errors $O(\sqrt m)$ and $O(\sqrt n)$, give the vertical exit mean and the upper half of the tilted bound $|\Delta_s|\le\mathrm{Var}(H^{(s,-s)}_{m,n})\le|\Delta_s|+CN^{2/3}$ in `cor:variance-exits`. For the exact lower half, apply `cor:variance-lower-bound` to the opposite-tilted stationary laws. Control the remainder constants by uniform fourth moments on the compact tilt interval. This route accommodates the one-sided gap cutoff in APC.
+
+**Lower-bound package.** Tilt to $(-\epsilon,\epsilon)$ with $\epsilon=\vartheta N^{-1/3}$. Strict positivity of $C_3$ and compact-tilt Taylor bounds give positive mean separation of order $\vartheta^2 N^{1/3}$. Retain the tilted vertical increments only through $\lceil R\vartheta N^{2/3}\rceil$. Use the exit means, localized comparison and the variance upper bound to obtain a positive-probability high event for the mixed field. Transfer via the finite product density on boundary inputs, whose second moment is bounded by $\exp(C\vartheta^3)$. Fix $R,\vartheta$ before $N_0$. The final change-of-measure display calls the event both $E_N$ and $E_4$ in the draft. Use its explicit height inequality throughout.
+
+### Point-source growth and law of large numbers
+
+**Target.** `bf:thm:main` assumes PC, BI and $\mathcal J\ne\varnothing$. BI requires finite second moments of the two possibly extended infima $\mathfrak a_U=\inf_v\theta_U(v)$ and $\mathfrak b_U=\inf_v(\theta_U(v)-v)$. Establish their a.s. finiteness before converting to reals. The source $o=(1,1)$ has height zero and uses no weight. For $z\in\mathbb N_{>0}^2$ set $L=|z|_1$ and
+
+$$
+\ell_s(z)=z_1K'_\mu(s)+z_2K'_\nu(-s),\qquad
+\mathfrak f(z)=\inf_{s\in\mathcal J}\ell_s(z).
+$$
+
+For each nontrivial compact interval $J_0\subset\mathcal J$, there are $C,L_0$ such that for $L\ge L_0$ and $z_1/z_2\in\chi(J_0)$,
+
+$$
+\mathbb E[(H^\square_{o+z}-\mathfrak f(z))^2]\le CL^{2/3},\qquad
+\mathrm{Var}(H^\square_{o+z})\le CL^{2/3}.
+$$
+
+1. Construct the field using the first-row and first-column sums, with $-\infty$ on the axes represented separately. `bf:prop:domination` gives common-bulk domination by a stationary increment field and a coarse second moment under C and BI. Opposite tilts preserve the update. Recenter the stationary estimates at an interior tilt and obtain compact-uniform constants by finite covering. This preserves the theorem's domain even when zero is outside $\mathcal J$.
+2. Use $\chi'=-\chi C_3<0$ to obtain the unique minimizing tilt on the characteristic sector. `bf:lem:shape` gives the quadratic tangent-plane error. `bf:lem:stationary-input` uses only the tilted upper variance bound and the exit exponential moment to get fourth exit moments of order $L^{8/3}$. In the coordinate interchange for the vertical exit use the order between left and right slopes, with separate finite endpoint checks. These steps yield the positive-part bound by domination.
+3. `bf:lem:cut` couples a new stationary boundary with the shared uniforms strictly northeast of a cut. Prove independence of its quenched path law from the point-source heights along the two cut lines. `bf:lem:walk` bounds randomly weighted partial sums using fourth moments and a dyadic maximal inequality. The weights may depend on the walk. The application uses $L\ge1$, so $\lceil L^{2/3}\rceil\le2L^{2/3}$ there.
+4. Combine the two preceding inputs with `bf:lem:recursion` for the negative-part $L^2$ norm $F(z)$. A half-size cut and random exit produce $w$ with $L/3\le |w|_1\le q_0L$ for fixed $q_0<1$, and fourth angular deviation $O(L^{-4/3})$. Close by strong induction on $L$, bounding $F(z)$ by $BL^{1/3}/\delta(z)^2$, where $\delta(z)$ is distance of its normalized direction to the enlarged sector's complement. The compact target sector has positive margin. A recursion at a single fixed direction would miss the random exits.
+5. `bf:cor:lln` states that for each $x,y>0$ and $\lambda\in\mathcal J$ with $x/y=\chi(\lambda)$, $H^\square_{\lfloor Nx\rfloor,\lfloor Ny\rfloor}/N\to\mathfrak f(x,y)=\ell_\lambda(x,y)$ in $L^2$ and almost surely along natural $N$. Apply the bound with $z_N=(\lfloor Nx\rfloor,\lfloor Ny\rfloor)-o$ eventually strictly positive. Homogeneity and local Lipschitz continuity account for rounding. Chebyshev and Borel–Cantelli use the summable $O(N^{-4/3})$ squared error.
+
+The example table, model-specific curvature verifications, further comparison corollaries and conjectures have no independent release requirement. Appendix lemmas enter when a target imports them. In particular, the stationary estimates supply the point-source variance upper bound and exit moments without requiring the completed stationary lower variance or the final moderate-deviation theorem.

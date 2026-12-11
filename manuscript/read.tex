@@ -1,0 +1,11 @@
+% Build from this directory. The mathematical source stays in v4-b/.
+\AtBeginDocument{%
+  \renewcommand{\sout}[1]{}%
+  \renewcommand{\evannote}[1]{}%
+  \renewcommand{\bnote}[1]{}%
+  \renewcommand{\newtext}[1]{#1}%
+  \colorlet{violet}{black}%
+  \let\snapshotbibliography\bibliography
+  \renewcommand{\bibliography}[1]{\snapshotbibliography{v4-b/#1}}%
+}
+\input{v4-b/main.tex}
