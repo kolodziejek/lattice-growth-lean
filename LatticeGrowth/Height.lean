@@ -17,7 +17,7 @@ public section
 namespace LatticeGrowth
 
 /-- The outgoing pair evaluated at one gap, as in `eq:G12_diff`. -/
-def localPair (θ : ℝ → ℝ) (v : ℝ) : ℝ × ℝ := (θ v, θ v - v)
+@[expose] def localPair (θ : ℝ → ℝ) (v : ℝ) : ℝ × ℝ := (θ v, θ v - v)
 
 @[simp] theorem localPair_gap (θ : ℝ → ℝ) (v : ℝ) :
     (localPair θ v).1 - (localPair θ v).2 = v := by
@@ -42,7 +42,7 @@ def horizontal (H : ℕ → ℕ → ℝ) (m n : ℕ) : ℝ := H (m + 1) n - H m 
 def vertical (H : ℕ → ℕ → ℝ) (m n : ℕ) : ℝ := H m (n + 1) - H m n
 
 /-- Local closure required of an extension of a support-valued update, `eq:update-supports`. -/
-def PreservesEdges (rule : ℕ → ℕ → ℝ → ℝ) (A B : Set ℝ) : Prop :=
+@[expose] def PreservesEdges (rule : ℕ → ℕ → ℝ → ℝ) (A B : Set ℝ) : Prop :=
   ∀ i j x y, x ∈ A → y ∈ B →
     (localPair (rule i j) (x - y)).1 ∈ A ∧ (localPair (rule i j) (x - y)).2 ∈ B
 
@@ -59,6 +59,13 @@ variable (bottom left : ℕ → ℝ) (rule : ℕ → ℕ → ℝ → ℝ)
 local notation "H" => height bottom left rule
 
 @[simp] theorem height_origin : H 0 0 = 0 := by rw [height]
+
+theorem height_bottom_succ (m : ℕ) : H (m+1) 0 = H m 0 + bottom m := height.eq_2 ..
+
+theorem height_left_succ (n : ℕ) : H 0 (n+1) = H 0 n + left n := height.eq_3 ..
+
+theorem height_cell_succ (m n : ℕ) : H (m+1) (n+1) =
+    H m (n+1) + rule m n (H (m+1) n - H m (n+1)) := height.eq_4 ..
 
 @[simp] theorem horizontal_bottom (m : ℕ) : horizontal H m 0 = bottom m := by
   rw [horizontal, height]
@@ -124,6 +131,39 @@ theorem height_unique (F : ℕ → ℕ → ℝ) (h0 : F 0 0 = 0)
     induction n with
     | zero => rw [hb, height.eq_2, prev]
     | succ n ih => rw [hcell, height.eq_4, ih, prev]
+
+/-- The deterministic part of `prop:decoupling-characterization`: the heights split into
+their two boundary sums exactly when the rule fixes each pair of boundary increments. -/
+theorem height_additive_iff :
+    (∀ m n, H m n = H m 0 + H 0 n) ↔
+      ∀ i j, rule i j (bottom i - left j) = bottom i := by
+  let F (i j : ℕ) := H i 0 + H 0 j
+  have gap (i j : ℕ) : F (i+1) j - F i (j+1) = bottom i - left j := by
+    dsimp only [F]
+    rw [height.eq_2, height.eq_3]
+    abel
+  have step (i j : ℕ) : F (i+1) (j+1) = F i (j+1) + bottom i := by
+    dsimp only [F]
+    rw [height.eq_2]
+    abel
+  constructor
+  · intro h i j
+    have eqH : H = F := funext fun m => funext (h m)
+    have hcell := height.eq_4 bottom left rule i j
+    change H (i+1) (j+1) = H i (j+1) + rule i j (H (i+1) j - H i (j+1)) at hcell
+    rw [eqH, gap, step] at hcell
+    exact (add_left_cancel hcell).symm
+  · intro h
+    have eqH : F = H := by
+      apply height_unique bottom left rule
+      · simp [F]
+      · intro i
+        simp [F, height.eq_2]
+      · intro j
+        simp [F, height.eq_3]
+      · intro i j
+        rw [gap, h, step]
+    exact fun m n => congrFun (congrFun eqH.symm m) n
 
 /-- All total extensions of the same rule on attainable gaps induce the same field on
 admissible boundary inputs. This is pathwise equality and uses no probabilistic hypotheses. -/
