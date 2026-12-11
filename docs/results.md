@@ -1,6 +1,6 @@
 # Principal results and proof contracts
 
-The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. The stationary field laws, tilted comparisons, moment identities, Rains–EJS identity and boundary-decoupling characterization are checked. The fluctuation results and remaining structural classifications are proof targets.
+The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. The stationary field laws, tilted comparisons, moment identities, Rains–EJS identity and boundary-decoupling characterization are checked. The exact Edwards–Wilkinson variance is checked. Its sharp asymptotic, the KPZ and point-source targets, and the remaining structural classifications are open.
 
 ## Shared notation
 
@@ -28,13 +28,13 @@ $$
 3. Give the classification its own proof package. On full real support the affine quantiles have a common slope $p\in(0,1)$. Two independent linear forms lead to the Darmois–Skitovich characterization. At a finite endpoint write the shifted nonnegative variables as $(BW,(1-B)W)$ in law with $B$ independent of $W$. Prove positivity of both variables first, then apply Lukacs' characterization. Use a reflected *joint law* for a finite right endpoint to avoid a pointwise lower-quantile identity at atoms. Verify reverse implications using third cumulants. Each external characterization needs a checked theorem or a local proof.
 4. A shorter route to the strict APC part is available for independent proof review. If $C_3=0$, step 2 gives $\theta_U(v)=A+ Bv$ with $0\le B\le1$, where $(A,B)$ is a measurable function of $U$, independent of $V$. Recover the coefficients by evaluating at two distinct gaps. For fixed $u$ and two ordered gaps at distance $h>0$, $r^{-2}\log\mathcal B_{r,u}\to B(u)(1-B(u))h^2/2$. APC bounds it above by $C_{\rm APC}r$ for all sufficiently small $r$. Hence $B\in\{0,1\}$. Put $m=\mathbb E V$ and $D=A+Bm$. The resampled independent outputs are $X'=D+B(V-m)$ and $Y'=D-m-(1-B)(V-m)$. Independence from the centered gap and $B(1-B)=0$ give $0=\operatorname{Cov}(X',Y')=\operatorname{Var}(D)$. Thus $D=d$ is constant a.s., and $(X'-d)(Y'-d+m)=0$ a.s. Independence and nondegeneracy give positive probability to both factors being nonzero simultaneously, a contradiction. This proof cut avoids putting the two external classification theorems on the KPZ critical path. Its Lean implementation is open.
 
-**Affine regression** (`prop:EW-affine-regression`). Under exponential moments for both laws about zero, AR is equivalent to proportional centered cumulant-generating functions of $-Y$ and $X$ near zero, with factor $b/a$, and to $C_k=0$ for every $k\ge3$, where $C_k=\kappa_k(\mu)/a+(-1)^{k+1}\kappa_k(\nu)/b$. AR itself is $\mathbb E[X\mid V]=\mathbb E X+p(V-\mathbb EV)$ almost surely. Use a finite signed measure on $V$ weighted by the regression residual, uniqueness of its bilateral Laplace transform, and analyticity for the Taylor coefficients. A zero third cumulant alone is insufficient here. This characterization and the EW variance proof can run in parallel.
+**Affine regression** (`prop:EW-affine-regression`). Under exponential moments for both laws about zero, AR is equivalent to proportional centered cumulant-generating functions of $-Y$ and $X$ near zero, with factor $b/a$, and to $C_k=0$ for every $k\ge3$, where $C_k=\kappa_k(\mu)/a+(-1)^{k+1}\kappa_k(\nu)/b$. AR itself is $\mathbb E[X\mid V]=\mathbb E X+p(V-\mathbb EV)$ almost surely. Use a finite signed measure on $V$ weighted by the regression residual, uniqueness of its bilateral Laplace transform, and analyticity for the Taylor coefficients. A zero third cumulant alone is insufficient here. The checked EW variance theorem assumes AR directly and is available independently of this characterization.
 
 ## Four fluctuation results
 
 ### Edwards–Wilkinson variance
 
-**Target.** `prop:EW-variance` assumes AR and finite second moments. On the axes the variances are $ma$ and $nb$. For every $m,n\ge0$,
+**Checked.** `prop:EW-variance` assumes AR and finite second moments. On the axes the variances are $ma$ and $nb$. For every $m,n\ge0$,
 
 $$
 \mathrm{Var}(H_{m,n})=(a+b)\,\mathbb E|B_{m+n}-n|,\qquad B_L\sim\mathrm{Bin}(L,p).
@@ -47,7 +47,7 @@ $$
 \le C(1+\Delta_0(m,n)^2)/\sqrt L .
 $$
 
-**Proof split.** Condition on the two predecessor heights using the independent interior uniform and the stationary one-vertex gap law. Deduce the covariance relation and the $(1-p,p)$ variance recursion. Independently solve the deterministic recursion by binomial convolution, including $B_0=0$ and both axes. For the sharp bound use De Moivre's identity for $\mathbb E|B_L-Lp|$, the local Stirling estimate with relative error $O(1/L)$, and a uniform binomial CDF estimate with error $O(1/\sqrt L)$ in the integral from $Lp$ to $n$. A qualitative CLT alone cannot certify this remainder. Either certify a suitable Berry–Esseen theorem or prove the specialized CDF estimate. The variance proof uses neither M nor a regularity assumption on $\rho$. The distinct exit-law results `lem:AR-annealed-path` and `cor:affine-exits` additionally require M and absence of a singular-continuous component. They are outside the four headline targets.
+The joint product law of the independent boundary increments defines AR through a conditional expectation. The checked proof transfers it to the averaged update, uses independence of the fresh uniform from both predecessor heights, and obtains the two-neighbor recursion. Pascal’s identity gives the recursion for the binomial expectation, including zero trials. The open characteristic estimate also needs a quantitative approximation to the central binomial mass and control of the shift from $Lp$ to $n$. [Regression](../LatticeGrowth/EW/AffineRegression.lean) · [Fresh uniform](../LatticeGrowth/EW/FreshCell.lean) · [Variance recursion and solution](../LatticeGrowth/EW/Variance.lean)
 
 ### Stationary upper-tail moderate deviations
 
