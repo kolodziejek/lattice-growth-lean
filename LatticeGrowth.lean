@@ -1,6 +1,6 @@
 module
 
-public import LatticeGrowth.EW.Variance
+public import LatticeGrowth.EW.Characteristic
 public import LatticeGrowth.Model.Decoupling
 public import LatticeGrowth.Model.HeightEnvironment
 public import LatticeGrowth.Model.OppositeTilts
