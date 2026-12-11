@@ -1,6 +1,6 @@
 # Principal results and proof contracts
 
-The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. The boundary-decoupling characterization is checked. The fluctuation results and remaining structural classifications are proof targets.
+The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. The stationary field laws, tilted comparisons, moment identities, Rains–EJS identity and boundary-decoupling characterization are checked. The fluctuation results and remaining structural classifications are proof targets.
 
 ## Shared notation
 
@@ -14,6 +14,10 @@ $$
 `def:window` means $0<c_0\le C_0$, $A\ge0$, $N\ge1$, integer coordinates $m,n\ge0$, $c_0N\le\max(m,n)\le C_0N$, and $|\Delta_s(m,n)|\le AN^{2/3}$. Use real scales and deviation parameters where the manuscript states inequalities and natural indices for lattice coordinates. Choose constants before quantifying over endpoints, scale and deviation.
 
 ## Structural results
+
+**Stationary field and tilts.** `downRight` proves joint independence and the oriented marginals for finite and infinite paths. `height_stationarity` shifts by any $(k,l)$ and subtracts $H_{k,l}$. `edge_stationarity` shifts the entire edge field. All three apply to arbitrary real boundary probability laws and extend to opposite tilts with the original update. Under (M), `edgeOrdered_of_tilts` compares the two coupled fields for fixed admissible pairs $a\leq a'$ and $b'\leq b$ on one event for all sites. [Path law](../LatticeGrowth/Model/DownRight.lean) · [Stationarity](../LatticeGrowth/Model/Stationarity.lean) · [Tilted fields](../LatticeGrowth/Model/StationaryTilts.lean) · [Comparison](../LatticeGrowth/Model/TiltMonotonicity.lean)
+
+**Stationary identities.** `rectangle_boundary_law` identifies the joint law of the north and east side sums with that of the bottom and left boundary heights. `height_mean` needs finite first absolute moments. `height_covariance` needs finite second moments and proves both identities in `prop:moments`. For `prop:rains-ejs`, `rains_ejs` uses the four admissible exponential moments and the finite boundary likelihood ratio. The identity includes endpoints on either axis and the origin. [Moments](../LatticeGrowth/Stationary/Moments.lean) · [Finite boundary tilt](../LatticeGrowth/Stationary/FiniteBoundaryTilt.lean) · [Rains–EJS](../LatticeGrowth/Stationary/RainsEJS.lean)
 
 **Boundary decoupling** (`prop:decoupling-characterization`). For arbitrary boundary probability laws, simultaneous almost-sure additivity $H_{m,n}=H_{m,0}+H_{0,n}$ on the quadrant is equivalent to $X=g(V)$ almost surely for some Borel $g$, and to a point-mass conditional law for $\rho$-almost every gap. The proof selects a measurable factor by Fubini, then compares the conditional law with the corresponding Dirac kernel. The pointwise height recursion transfers the one-cell criterion to all sites on a single full event. `ConditionalUpdate.boundary_decoupling` uses the canonical product environment. The transferable version `boundary_decoupling_of_cell_laws` takes the one-cell input laws verified for any independent realization of the manuscript's inputs. [Checked theorem](../LatticeGrowth/Model/Decoupling.lean)
 

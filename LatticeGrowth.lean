@@ -3,5 +3,9 @@ module
 public import LatticeGrowth.Model.Decoupling
 public import LatticeGrowth.Model.HeightEnvironment
 public import LatticeGrowth.Model.OppositeTilts
+public import LatticeGrowth.Model.Realization
 public import LatticeGrowth.Model.RegularVersion
+public import LatticeGrowth.Model.StationaryTilts
+public import LatticeGrowth.Model.TiltMonotonicity
 public import LatticeGrowth.Probability.RandomizedInversion
+public import LatticeGrowth.Stationary.RainsEJS

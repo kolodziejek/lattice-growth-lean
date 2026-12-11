@@ -26,6 +26,18 @@ inductive InputSite where
   | bulk (i j : ℕ)
   deriving DecidableEq
 
+instance : Countable InputSite := by
+  let f : ℕ ⊕ (ℕ ⊕ ℕ × ℕ) → InputSite
+    | .inl i => .bottom i
+    | .inr (.inl j) => .left j
+    | .inr (.inr (i,j)) => .bulk i j
+  apply Function.Surjective.countable (f := f)
+  intro s
+  cases s with
+  | bottom i => exact ⟨.inl i, rfl⟩
+  | left j => exact ⟨.inr (.inl j), rfl⟩
+  | bulk i j => exact ⟨.inr (.inr (i,j)), rfl⟩
+
 /-- The prescribed one-coordinate marginal in `def:field`. -/
 @[expose] noncomputable def inputMarginal (μ ν : Measure ℝ) : InputSite → Measure ℝ
   | .bottom _ => μ

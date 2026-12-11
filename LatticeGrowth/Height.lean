@@ -36,10 +36,10 @@ noncomputable def height (bottom left : ℕ → ℝ) (rule : ℕ → ℕ → ℝ
   termination_by m n => m + n
 
 /-- Horizontal increment on the edge from `(m,n)` to `(m+1,n)`. -/
-def horizontal (H : ℕ → ℕ → ℝ) (m n : ℕ) : ℝ := H (m + 1) n - H m n
+@[expose] def horizontal (H : ℕ → ℕ → ℝ) (m n : ℕ) : ℝ := H (m + 1) n - H m n
 
 /-- Vertical increment on the edge from `(m,n)` to `(m,n+1)`. -/
-def vertical (H : ℕ → ℕ → ℝ) (m n : ℕ) : ℝ := H m (n + 1) - H m n
+@[expose] def vertical (H : ℕ → ℕ → ℝ) (m n : ℕ) : ℝ := H m (n + 1) - H m n
 
 /-- Local closure required of an extension of a support-valued update, `eq:update-supports`. -/
 @[expose] def PreservesEdges (rule : ℕ → ℕ → ℝ → ℝ) (A B : Set ℝ) : Prop :=
