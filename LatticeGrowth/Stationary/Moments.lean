@@ -129,6 +129,24 @@ theorem height_mean (hμ : Integrable id μ) (hν : Integrable id ν) (m n : ℕ
   change (∫ ω, (H - L) ω + L ω ∂P) = _
   rw [integral_add ht hl.1, htop.integral_eq, hb.2, hl.2]
 
+/-- Square integrability and variance of the bottom axis sum in `prop:EW-variance`. -/
+theorem bottom_variance (hμ : MemLp id 2 μ) (m : ℕ) :
+    MemLp (fun ω => D.inputHeight ω m 0) 2 P ∧
+      Var[fun ω => D.inputHeight ω m 0; P] = m * Var[id; μ] := by
+  have hi := (iIndepFun_inputCoordinate μ ν).precomp (g := InputSite.bottom)
+    (fun _ _ h => InputSite.bottom.inj h)
+  simpa only [D.inputHeight_bottom] using
+    sum_variance (bottom_hasLaw (μ := μ) (ν := ν)) hi hμ m
+
+/-- Square integrability and variance of the left axis sum in `prop:EW-variance`. -/
+theorem left_variance (hν : MemLp id 2 ν) (n : ℕ) :
+    MemLp (fun ω => D.inputHeight ω 0 n) 2 P ∧
+      Var[fun ω => D.inputHeight ω 0 n; P] = n * Var[id; ν] := by
+  have hi := (iIndepFun_inputCoordinate μ ν).precomp (g := InputSite.left)
+    (fun _ _ h => InputSite.left.inj h)
+  simpa only [D.inputHeight_left] using
+    sum_variance (left_hasLaw (μ := μ) (ν := ν)) hi hν n
+
 /-- Both identities in `eq:covariance-identities` of `prop:moments` and square
 integrability of the height under the manuscript's finite-second-moment assumptions. -/
 theorem height_covariance (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) (m n : ℕ) :
@@ -138,15 +156,10 @@ theorem height_covariance (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) (m n : ℕ
     MemLp H 2 P ∧ Var[H; P] = cov[H, B; P] + cov[H, L; P] ∧
       m * Var[id; μ] - n * Var[id; ν] = cov[H, B; P] - cov[H, L; P] := by
   intro H B L
-  have coords := iIndepFun_inputCoordinate μ ν
-  have bottomIndependent := coords.precomp (g := InputSite.bottom) (fun _ _ h => InputSite.bottom.inj h)
-  have leftIndependent := coords.precomp (g := InputSite.left) (fun _ _ h => InputSite.left.inj h)
-  have hb : MemLp B 2 P ∧ Var[B; P] = m * Var[id; μ] := by
-    simpa only [B, D.inputHeight_bottom] using
-      sum_variance (bottom_hasLaw (μ := μ) (ν := ν)) bottomIndependent hμ m
-  have hl : MemLp L 2 P ∧ Var[L; P] = n * Var[id; ν] := by
-    simpa only [L, D.inputHeight_left] using
-      sum_variance (left_hasLaw (μ := μ) (ν := ν)) leftIndependent hν n
+  have hb := D.bottom_variance hμ m
+  have hl := D.left_variance hν n
+  change MemLp B 2 P ∧ Var[B; P] = _ at hb
+  change MemLp L 2 P ∧ Var[L; P] = _ at hl
   have htop : IdentDistrib (H - L) B P P := (D.rectangle_boundary_law m n).comp measurable_fst
   have heast : IdentDistrib (H - B) L P P := (D.rectangle_boundary_law m n).comp measurable_snd
   have hh : MemLp H 2 P := by
