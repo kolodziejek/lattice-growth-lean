@@ -6,11 +6,11 @@ This project formalizes the main results of *KPZ and Edwards-Wilkinson scale flu
 
 Propositions 2.8 and 2.9 give mutual independence along every deterministic down-right path and translation invariance of the entire recentered height field. Corollary 2.10 extends these laws to opposite boundary tilts. The rectangle boundary law gives the mean, both covariance identities and the Rains–EJS exponential-moment formula. Under assumption (M), fields constructed from the same uniforms satisfy the manuscript’s edge and gap comparisons. [Down-right paths](LatticeGrowth/Model/DownRight.lean) · [Stationarity](LatticeGrowth/Model/Stationarity.lean) · [Opposite tilts](LatticeGrowth/Model/StationaryTilts.lean) · [Coupled comparisons](LatticeGrowth/Model/TiltMonotonicity.lean) · [Moments](LatticeGrowth/Stationary/Moments.lean) · [Rains–EJS](LatticeGrowth/Stationary/RainsEJS.lean)
 
-**Edwards–Wilkinson variance.** Under affine regression and finite second moments, Lean verifies the two-neighbor variance recursion and its exact solution at every endpoint: $\operatorname{Var}(H_{m,n})=(a+b)\mathbb E|B_{m+n}-n|$, where $a,b$ are the boundary variances and $B_L$ has the binomial law with success probability $a/(a+b)$. The sharp characteristic-direction estimate and the remaining fluctuation targets are open. [Conditional regression](LatticeGrowth/EW/AffineRegression.lean) · [Exact variance](LatticeGrowth/EW/Variance.lean)
+**Edwards–Wilkinson variance.** Under affine regression and finite second moments, Lean verifies the two-neighbor variance recursion and its exact solution at every endpoint, given by $\operatorname{Var}(H_{m,n})=(a+b)\mathbb E|B_{m+n}-n|$, where $a,b$ are the boundary variances and $B_L$ has the binomial law with success probability $a/(a+b)$. For nondegenerate boundary laws the proof also gives the sharp characteristic-direction estimate, with the paper’s leading constant and a uniform error of order $(1+(ma-nb)^2)/\sqrt{m+n}$. [Sharp estimate](LatticeGrowth/EW/Characteristic.lean) · [Conditional regression](LatticeGrowth/EW/AffineRegression.lean) · [Exact variance](LatticeGrowth/EW/Variance.lean)
 
 | Main target | Conclusion | Paper labels |
 | --- | --- | --- |
-| Edwards–Wilkinson | Under affine regression and finite second moments, an exact binomial formula for stationary variance and a sharp characteristic asymptotic of order $\sqrt{m+n}$. | `prop:EW-variance`, `cor:EW-characteristic` |
+| Edwards–Wilkinson (checked) | Under affine regression and finite second moments, an exact binomial formula for stationary variance and a sharp characteristic asymptotic of order $\sqrt{m+n}$. | `prop:EW-variance`, `cor:EW-characteristic` |
 | Stationary KPZ tails | Under polymer convexity and exponential moments near zero, matching upper and lower bounds for the upper tail on the $N^{1/3}$ fluctuation scale. | `thm:tails` |
 | Stationary KPZ variance | Under approximate polymer convexity and exponential moments near zero, variance of order $N^{2/3}$ in the characteristic window. | `thm:variance` |
 | Point-source growth | Under polymer convexity, boundary integrability and a nonempty interior opposite-tilt domain, a mean-square error bound of order $L^{2/3}$ about the shape in compact characteristic sectors, followed by an almost-sure and L² law of large numbers. | `bf:thm:main`, `bf:cor:lln` |
@@ -20,7 +20,7 @@ Here N is the scale of a stationary endpoint and L is the sum of the two displac
 ## Start a contribution
 
 1. Read the [pinned manuscript and reading-copy instructions](manuscript/README.md). The tag `manuscript-v4-b` identifies the supplied working draft.
-2. Choose a [proof package](docs/work-packages.md) and check the [open issues](https://github.com/kolodziejek/lattice-growth-lean/issues). PATH, TILT, ORTH, WALK and MGF have independent starting points. The sharp EW estimate can use the exact binomial formula.
+2. Choose a [proof package](docs/work-packages.md) and check the [open issues](https://github.com/kolodziejek/lattice-growth-lean/issues). PATH, TILT, ORTH, WALK and MGF have independent starting points. The stationary KPZ tail and variance bounds and the point-source results remain open.
 3. Use the [shared mathematical interfaces](docs/foundations.md) and [contribution workflow](CONTRIBUTING.md). The [agent brief](AGENTS.md) includes a portable prompt and return format for external proof models.
 
 ## Build and check

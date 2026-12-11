@@ -1,6 +1,6 @@
 # Principal results and proof contracts
 
-The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. The stationary field laws, tilted comparisons, moment identities, Rains–EJS identity and boundary-decoupling characterization are checked. The exact Edwards–Wilkinson variance is checked. Its sharp asymptotic, the KPZ and point-source targets, and the remaining structural classifications are open.
+The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. The stationary field laws, tilted comparisons, moment identities, Rains–EJS identity and boundary-decoupling characterization are checked. The Edwards–Wilkinson variance formula and its sharp characteristic estimate are checked. The KPZ and point-source targets and the remaining structural classifications are open.
 
 ## Shared notation
 
@@ -40,14 +40,14 @@ $$
 \mathrm{Var}(H_{m,n})=(a+b)\,\mathbb E|B_{m+n}-n|,\qquad B_L\sim\mathrm{Bin}(L,p).
 $$
 
-For $m,n\ge1$, `cor:EW-characteristic` gives a constant $C=C(\mu,\nu)$ such that with $L=m+n$,
+For nondegenerate laws, the checked `cor:EW-characteristic` gives a constant $C=C(\mu,\nu)$ such that for $L=m+n\ge 1$,
 
 $$
 \left|\mathrm{Var}(H_{m,n})-\sqrt{2abL/\pi}\right|
 \le C(1+\Delta_0(m,n)^2)/\sqrt L .
 $$
 
-The joint product law of the independent boundary increments defines AR through a conditional expectation. The checked proof transfers it to the averaged update, uses independence of the fresh uniform from both predecessor heights, and obtains the two-neighbor recursion. Pascal’s identity gives the recursion for the binomial expectation, including zero trials. The open characteristic estimate also needs a quantitative approximation to the central binomial mass and control of the shift from $Lp$ to $n$. [Regression](../LatticeGrowth/EW/AffineRegression.lean) · [Fresh uniform](../LatticeGrowth/EW/FreshCell.lean) · [Variance recursion and solution](../LatticeGrowth/EW/Variance.lean)
+The joint product law of the independent boundary increments defines AR through a conditional expectation. The checked proof transfers it to the averaged update, uses independence of the fresh uniform from both predecessor heights, and obtains the two-neighbor recursion. Pascal’s identity gives the recursion for the binomial expectation, including zero trials. For the sharp estimate, De Moivre’s identity and the logarithmic Stirling remainder control the mean-centered absolute deviation. An integer binomial mean is a median. Comparing the distributions at neighboring integer means bounds the discrepancy of the central CDF by the largest atom, which in turn controls the shift from $Lp$ to $n$. The final constant is uniform over all endpoints and all genuine update versions for the given laws. [Characteristic estimate](../LatticeGrowth/EW/Characteristic.lean) · [Regression](../LatticeGrowth/EW/AffineRegression.lean) · [Fresh uniform](../LatticeGrowth/EW/FreshCell.lean) · [Variance recursion and solution](../LatticeGrowth/EW/Variance.lean)
 
 ### Stationary upper-tail moderate deviations
 
