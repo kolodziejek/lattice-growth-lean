@@ -35,7 +35,9 @@ namespace ConditionalUpdate
 
 variable {μ ν : Measure ℝ} {D : ConditionalUpdate μ ν}
 
-private theorem inputGap_mem {ω : InputSite → ℝ} (hω : ∀ s, ω s ∈ inputDomain μ ν s)
+/-- Admissible boundary increments and bulk uniforms keep the incoming gap at every
+cell in the actual difference of the two boundary supports. -/
+theorem inputGap_mem {ω : InputSite → ℝ} (hω : ∀ s, ω s ∈ inputDomain μ ν s)
     (i j : ℕ) :
     D.inputHeight ω (i+1) j - D.inputHeight ω i (j+1) ∈ gapSet μ.support ν.support := by
   have hm := incoming_mem (fun k => ω (.bottom k)) (fun k => ω (.left k))
