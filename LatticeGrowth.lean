@@ -11,8 +11,10 @@ public import LatticeGrowth.Model.StationaryTilts
 public import LatticeGrowth.Model.TiltMonotonicity
 public import LatticeGrowth.Path.ExitOrder
 public import LatticeGrowth.Probability.RandomizedInversion
+public import LatticeGrowth.Stationary.BoundaryComparison
 public import LatticeGrowth.Stationary.BoundaryResponse
 public import LatticeGrowth.Stationary.DiniPaths
+public import LatticeGrowth.Stationary.PathTiltComparison
 public import LatticeGrowth.Stationary.RainsEJS
 public import LatticeGrowth.Stationary.TiltedVarianceLower
 public import LatticeGrowth.Stationary.TransitionField
