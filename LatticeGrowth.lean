@@ -1,5 +1,6 @@
 module
 
+public import LatticeGrowth.Analysis.ExitCGFExpansion
 public import LatticeGrowth.Analysis.GapSlopeLimits
 public import LatticeGrowth.EW.Characteristic
 public import LatticeGrowth.KPZ.Localization
