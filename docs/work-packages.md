@@ -2,7 +2,7 @@
 
 The IDs below are the common vocabulary for issues, branches and handoffs. Each module path is relative to `LatticeGrowth/`; it is a proposed ownership boundary until the first implementation lands. The source of a claim is the TeX label in the row. The [foundation contracts](foundations.md) and [result contracts](results.md) give the proof steps and the hypotheses that travel with each handoff.
 
-**Checked packages.** QNT, FIB, ENV, UPD and DEC have landed in this source tree. The one-cell corner replacement needed by STAT, the local opposite-tilt identity needed by COUP, and the 1-Lipschitz consequence of M needed by SLOPE are also available. The [foundation contracts](foundations.md) link the entry points. GitHub issues track assignments and merged PRs track completion. A row with several outputs can produce several PRs. Record the exact declaration delivered before a downstream contributor imports it.
+**Checked packages.** QNT, FIB, ENV, UPD, STAT, DEC, COUP and IDENT have checked declarations in this source tree. The 1-Lipschitz consequence of M is available to SLOPE. The [foundation contracts](foundations.md) and [result contracts](results.md) link the proofs. GitHub issues track assignments and merged PRs track completion.
 
 ## Independent starts
 
@@ -18,7 +18,7 @@ The IDs below are the common vocabulary for issues, branches and handoffs. Each 
 | WALK | `Analysis/WeightedWalk` | `lem:seppalainen-boundary-extraction`, `bf:lem:walk` | Establish the required finite L² and L⁴ maximal estimates. Supply the monotone boundary-weight estimate to VEXIT and the dyadic estimate to PCUT. Random weights can depend on the walk. |
 | MGF | `Analysis/CubicMGF` | `prop:tails-mgf`, `eq:upper-tail` | Convert two-sided cubic MGF control for a centered variable into the two bounds for its upper tail. State the real parameter interval explicitly, including the factor of two for the second-moment argument. |
 
-PATH, TILT, BIN, ORTH, WALK and MGF remain independent assignments. A contributor to STAT can now start the path induction using the existing product environment and `ConditionalUpdate.measurePreserving_cell_with_remainder`.
+PATH, TILT, BIN, ORTH, WALK and MGF remain independent assignments. For EW, use the stationary incoming-gap law and the moment identities to derive the affine-regression variance recursion. For variance response, use the finite-boundary change of measure as the starting point for differentiating expectations.
 
 ## Integration and theorem packages
 
@@ -27,10 +27,10 @@ In the Needs column an ID refers to the relevant interface from that package. Fo
 | ID | Owner module | Needs | Handoff and manuscript anchor |
 | --- | --- | --- | --- |
 | UPD | `Model/Update` | QNT, FIB | From the fiber-supported lower quantile derive the paired update, the Burke pushforward `prop:resampling`(i), and comparison of genuine versions (a single full set of gaps for all levels). |
-| STAT | `Model/Stationarity` | ENV, UPD | Prove the corner-flip invariant including unused bulk uniforms, then path independence and translation invariance in law, `prop:down-right` and `prop:stationarity`. Export the incoming-gap law and full-quadrant a.s. version agreement. |
+| STAT | `Model/Stationarity` | ENV, UPD | Checked as `downRight`, `height_stationarity` and `edge_stationarity`. Use `incomingCell_hasLaw`, `incomingGap_hasLaw` and `inputHeight_ae_eq` for one-cell laws and full-quadrant version agreement. |
 | DEC | `Model/Decoupling` | ENV, UPD | Checked as `ConditionalUpdate.boundary_decoupling`. One cell gives necessity. Countably many local probability-one identities give simultaneous additivity of the field. |
-| COUP | `Model/Coupling` | STAT, TILT, QNT | Use shared uniforms and a fixed kernel for all admissible tilt pairs. Factor the opposite-tilt density through the gap, `cor:opposite-tilts`, and derive pathwise ordering of tilted boundary increments. |
-| IDENT | `Stationary/Identities` | STAT, COUP | Export the rectangle product law, mean and covariance formulas `prop:moments`, and the finite-boundary change of measure `prop:rains-ejs`. Land the untilted moment formulas as soon as STAT is available. |
+| COUP | `Model/StationaryTilts`, `Model/TiltMonotonicity` | STAT, QNT, exponential tilt density | Checked in `Model/BoundaryCoupling`, `Model/StationaryTilts` and `Model/TiltMonotonicity`. Use `edgeOrdered_of_tilts` for the whole-quadrant comparison under M. |
+| IDENT | `Stationary/Moments`, `Stationary/RainsEJS` | STAT, finite boundary tilt | Checked as `rectangle_boundary_law`, `height_mean`, `height_covariance` and `rains_ejs`. Use `integral_height_boundary_tilt` for a measurable test of an endpoint height. |
 | SLOPE | `Analysis/UpdateSlope` | UPD | Define M and C for the chosen map, prove `lem:convexity-implies-monotonicity`, the extension across gaps under M, the measurable one-sided slope `lem:slope-regularity`, and supporting slopes under C. |
 | PEXIT | `Path/Exit` | PATH | Prove order, translations and row/column crossings for deterministic arrays, then duality in distribution under shift-invariance. See `lem:basicId`, `lem:beta_equiv`, `lem:exit_duality`. |
 | CMP | `Stationary/Comparison` | COUP, SLOPE, PEXIT | Instantiate the random transition field and its shift law, `prop:path-transition-stationarity`. Compare ordered paths and finite boundary perturbations, `prop:path-tilt-monotonicity`, `cor:path-boundary-comparison`. |

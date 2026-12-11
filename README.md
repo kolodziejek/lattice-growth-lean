@@ -4,7 +4,9 @@ This project formalizes the main results of *KPZ and Edwards-Wilkinson scale flu
 
 **Checked in Lean.** Proposition 2.2 proves that the conditional-quantile update preserves the product law of two independent boundary increments and admits a randomized inverse, including for atomic laws. Proposition 2.12 characterizes exactly when the whole height field is the sum of its two boundary heights. The construction provides a supported kernel for every pair of real probability laws and realizes the independent inputs on a product space. [Forward update](LatticeGrowth/Model/Update.lean) · [Randomized inverse](LatticeGrowth/Probability/RandomizedInversion.lean) · [Boundary decoupling](LatticeGrowth/Model/Decoupling.lean)
 
-The four fluctuation targets below are open. The next stationarity proof can use the checked corner-replacement identity with an arbitrary independent remainder. It still needs to organize successive replacements along a down-right path.
+Propositions 2.8 and 2.9 give mutual independence along every deterministic down-right path and translation invariance of the entire recentered height field. Corollary 2.10 extends these laws to opposite boundary tilts. The rectangle boundary law gives the mean, both covariance identities and the Rains–EJS exponential-moment formula. Under assumption (M), fields constructed from the same uniforms satisfy the manuscript’s edge and gap comparisons. [Down-right paths](LatticeGrowth/Model/DownRight.lean) · [Stationarity](LatticeGrowth/Model/Stationarity.lean) · [Opposite tilts](LatticeGrowth/Model/StationaryTilts.lean) · [Coupled comparisons](LatticeGrowth/Model/TiltMonotonicity.lean) · [Moments](LatticeGrowth/Stationary/Moments.lean) · [Rains–EJS](LatticeGrowth/Stationary/RainsEJS.lean)
+
+The four fluctuation targets below are open. For Edwards–Wilkinson variance, the next step is to use affine regression to derive the two-neighbor variance recursion. Its proposed binomial solution can be proved independently. [EW proof contract](docs/results.md#edwardswilkinson-variance)
 
 | Main target | Conclusion | Paper labels |
 | --- | --- | --- |
@@ -18,7 +20,7 @@ Here N is the scale of a stationary endpoint and L is the sum of the two displac
 ## Start a contribution
 
 1. Read the [pinned manuscript and reading-copy instructions](manuscript/README.md). The tag `manuscript-v4-b` identifies the supplied working draft.
-2. Choose a [proof package](docs/work-packages.md) and check the [open issues](https://github.com/kolodziejek/lattice-growth-lean/issues). STAT can build on the checked update and environment. PATH, TILT, BIN, ORTH, WALK and MGF have independent starting points.
+2. Choose a [proof package](docs/work-packages.md) and check the [open issues](https://github.com/kolodziejek/lattice-growth-lean/issues). PATH, TILT, BIN, ORTH, WALK and MGF have independent starting points. The EW and variance-response proofs can already use the stationary field identities.
 3. Use the [shared mathematical interfaces](docs/foundations.md) and [contribution workflow](CONTRIBUTING.md). The [agent brief](AGENTS.md) includes a portable prompt and return format for external proof models.
 
 ## Build and check
