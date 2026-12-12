@@ -210,10 +210,9 @@ theorem window_exit_mass_ge_seven_eighths
 
 /-! ### 2. Deterministic boundary comparison and localized `APC` loss (`eq:variance-mixed-loss`) -/
 
-omit [IsProbabilityMeasure μ] in
 /-- At any sample `ω` with all coordinates in `(0, 1)`, `mixedEnvironment μ ν ε L ω` takes values
 in `inputDomain μ ν` whenever `ε` is an admissible exponential tilt for `ν`. -/
-theorem mixedEnvironment_mem_inputDomain [IsProbabilityMeasure μ]
+theorem mixedEnvironment_mem_inputDomain
     {ε : ℝ} (hν_pos : Integrable (fun y => Real.exp (ε * y)) ν) (L : ℕ)
     {ω : InputSite → ℝ} (hω : ∀ s, ω s ∈ Ioo (0 : ℝ) 1) :
     ∀ s, mixedEnvironment μ ν ε L ω s ∈ inputDomain μ ν s := by
