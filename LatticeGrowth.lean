@@ -7,6 +7,7 @@ public import LatticeGrowth.Analysis.GapSlopeLimits
 public import LatticeGrowth.Analysis.PolymerConvexity
 public import LatticeGrowth.EW.Characteristic
 public import LatticeGrowth.KPZ.Localization
+public import LatticeGrowth.KPZ.VarianceMaster
 public import LatticeGrowth.Model.Decoupling
 public import LatticeGrowth.Model.HeightEnvironment
 public import LatticeGrowth.Model.OppositeTilts
