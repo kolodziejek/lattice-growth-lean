@@ -4,6 +4,7 @@ public import LatticeGrowth.Analysis.CubicMGF
 public import LatticeGrowth.Analysis.ExitCGFExpansion
 public import LatticeGrowth.Analysis.ExitExtraction
 public import LatticeGrowth.Analysis.GapSlopeLimits
+public import LatticeGrowth.Analysis.PolymerConvexity
 public import LatticeGrowth.EW.Characteristic
 public import LatticeGrowth.KPZ.Localization
 public import LatticeGrowth.Model.Decoupling
