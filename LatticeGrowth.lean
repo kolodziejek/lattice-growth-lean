@@ -10,6 +10,7 @@ public import LatticeGrowth.EW.Characteristic
 public import LatticeGrowth.KPZ.ExactExit
 public import LatticeGrowth.KPZ.Localization
 public import LatticeGrowth.KPZ.MixedBoundary
+public import LatticeGrowth.KPZ.ModerateDeviations
 public import LatticeGrowth.KPZ.TiltSeparation
 public import LatticeGrowth.KPZ.VarianceLower
 public import LatticeGrowth.KPZ.VarianceMaster
