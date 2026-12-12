@@ -13,9 +13,15 @@ import Mathlib.Tactic.Ring
 
 This module proves the opposite-tilt mean-separation and variance/exit-length estimates (`eq:phi''_bd`,
 `eq:variance-tilt-separation`, `eq:variance-tilted-controls`) in the proof of the stationary KPZ
-variance lower bound (`thm:variance`):
-- Identifies the first CGF derivative `K_η'(s)` with the tilted mean `𝔼[X^{(s)}]` and the third CGF
-  derivative at zero `K_η'''(0)` with `thirdCumulant η = κ_3(η)`.
+variance lower bound (`thm:variance`), together with the tilted CGF shift/third-cumulant identities
+and the characteristic-ratio derivative formula (`eq:characteristic-ratio`,
+`eq:characteristic-ratio-derivative`):
+- Identifies the first CGF derivative `K_η'(s)` with the tilted mean `𝔼[X^{(s)}]`, proves the tilted
+  CGF shift law `K_{η^{(s)}}(u) = K_η(s + u) - K_η(s)` and higher-derivative shift
+  `K_{η^{(s)}}^{(k)}(0) = K_η^{(k)}(s)`, and identifies `K_η'''(s)` with `thirdCumulant η^{(s)}`.
+- Defines the characteristic variance ratio `χ(s) = K_ν''(-s) / K_μ''(s)` (`characteristicRatio`),
+  proves `-d/ds log χ(s) = K_μ'''(s) / K_μ''(s) + K_ν'''(-s) / K_ν''(-s) = C_3(μ^{(s)}, ν^{(-s)})`
+  (`eq:characteristic-ratio-derivative`), and deduces `StrictAntiOn χ 𝒥` under `APC`.
 - Defines `φ_{m,n}(s) = m K_μ'(s) + n K_ν'(-s) = 𝔼[H^{(s,-s)}_{m,n}]` (`tiltedMeanPhi`), proves
   `φ'_{m,n}(s) = Δ_s(m, n)` (`cgfImbalance`), and establishes
   `φ''_{m,n}(0) = n Var(ν) C_3(μ, ν) + (κ_3(μ) / Var(μ)) Δ_0(m, n)`.
@@ -196,7 +202,254 @@ theorem iteratedDeriv_three_cgf_zero {η : Measure ℝ} [IsProbabilityMeasure η
   dsimp only [K] at hE₃_val
   linarith
 
+/-- Convexity of the finite MGF domain `integrableExpSet id η` on `ℝ`. -/
+theorem convex_integrableExpSet (η : Measure ℝ) : Convex ℝ (integrableExpSet id η) := by
+  intro s hs t ht a b ha hb hab
+  simp only [integrableExpSet, mem_ofPred_eq, id_eq, smul_eq_mul] at hs ht ⊢
+  refine ((hs.const_mul a).add (ht.const_mul b)).mono'
+    (Real.measurable_exp.comp (measurable_const.mul measurable_id)).aestronglyMeasurable
+    (ae_of_all _ fun x => ?_)
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  have hconv := convexOn_exp.2 (mem_univ (s * x)) (mem_univ (t * x)) ha hb hab
+  simp only [smul_eq_mul] at hconv
+  have harg : (a * s + b * t) * x = a * (s * x) + b * (t * x) := by ring
+  rw [harg]
+  exact hconv
+
+/-- Convexity of the interior opposite-tilt domain `stationaryTiltDomain μ ν` (`eq:J_def`). -/
+theorem convex_stationaryTiltDomain (μ ν : Measure ℝ) : Convex ℝ (stationaryTiltDomain μ ν) := by
+  have hneg : Convex ℝ ((fun t : ℝ => -t) ⁻¹' integrableExpSet id ν) := by
+    intro s hs t ht a b ha hb hab
+    simp only [mem_preimage, smul_eq_mul] at hs ht ⊢
+    rw [show -(a * s + b * t) = a * (-s) + b * (-t) by ring]
+    exact convex_integrableExpSet ν hs ht ha hb hab
+  exact ((convex_integrableExpSet μ).inter hneg).interior
+
+/-- Tilted CGF shift identity `K_{η^{(s)}}(u) = K_η(s + u) - K_η(s)` for admissible tilts `s` and
+`s + u` (`eq:tilts`, `eq:exp_tilt`). -/
+theorem cgf_tilted_mul {η : Measure ℝ} [IsProbabilityMeasure η] {s u : ℝ}
+    (hs : Integrable (fun x => Real.exp (s * x)) η)
+    (hsu : Integrable (fun x => Real.exp ((s + u) * x)) η) :
+    cgf id (η.tilted (fun x => s * x)) u = cgf id η (s + u) - cgf id η s := by
+  let _ : IsProbabilityMeasure (η.tilted (fun x => s * x)) := isProbabilityMeasure_tilted hs
+  have hmgf :
+      mgf id (η.tilted (fun x => s * x)) u = Real.exp (cgf id η (s + u) - cgf id η s) := by
+    change (∫ x, Real.exp (u * x) ∂η.tilted (fun x => s * x)) = _
+    have hid : (fun x : ℝ => s * x) = fun x => s * id x := rfl
+    rw [hid, integral_tilted_mul_eq_cgf (X := id) (fun x => Real.exp (u * x)) hs]
+    calc
+      (∫ x, Real.exp (s * id x - cgf id η s) • Real.exp (u * x) ∂η)
+        = Real.exp (-cgf id η s) * ∫ x, Real.exp ((s + u) * id x) ∂η := by
+          rw [← integral_const_mul]
+          refine integral_congr_ae (ae_of_all _ fun x => ?_)
+          simp only [id_eq, smul_eq_mul, ← Real.exp_add]
+          ring_nf
+      _ = Real.exp (-cgf id η s) * Real.exp (cgf id η (s + u)) := by
+          have hdef : (∫ x, Real.exp ((s + u) * id x) ∂η) = mgf id η (s + u) := rfl
+          rw [hdef, exp_cgf (X := id) hsu]
+      _ = Real.exp (cgf id η (s + u) - cgf id η s) := by
+          rw [← Real.exp_add]; congr 1; ring
+  rw [cgf, hmgf, Real.log_exp]
+
+/-- If `s ∈ int(𝒟(η))`, then `0 ∈ int(𝒟(η^{(s)}))`. -/
+theorem zero_mem_interior_integrableExpSet_tilted {η : Measure ℝ} [IsProbabilityMeasure η] {s : ℝ}
+    (hs : s ∈ interior (integrableExpSet id η)) :
+    (0 : ℝ) ∈ interior (integrableExpSet id (η.tilted (fun x => s * x))) := by
+  have hs_int : Integrable (fun x => Real.exp (s * x)) η :=
+    interior_subset (s := integrableExpSet id η) hs
+  obtain ⟨r, hr, hball⟩ := Metric.nhds_basis_ball.mem_iff.mp (isOpen_interior.mem_nhds hs)
+  refine mem_interior.mpr ⟨Metric.ball 0 r, ?_, Metric.isOpen_ball, Metric.mem_ball_self hr⟩
+  intro u hu
+  have hsu : s + u ∈ integrableExpSet id η := by
+    apply interior_subset (s := integrableExpSet id η)
+    apply hball
+    rw [Metric.mem_ball, Real.dist_eq] at hu ⊢
+    simpa using hu
+  simp only [integrableExpSet, mem_ofPred_eq, id_eq] at hsu ⊢
+  rw [integrable_tilted_iff hs_int]
+  simp only [smul_eq_mul]
+  have heq : (fun x : ℝ => Real.exp (s * x) * Real.exp (u * x)) =
+      fun x => Real.exp ((s + u) * x) := by
+    funext x; rw [← Real.exp_add]; congr 1; ring
+  rwa [heq]
+
+/-- For every `k ≥ 1` and interior tilt `s ∈ int(𝒟(η))`, the `k`-th CGF derivative at zero of the
+tilted law `η^{(s)}` equals `K_η^{(k)}(s)`. -/
+theorem iteratedDeriv_cgf_tilted_zero {η : Measure ℝ} [IsProbabilityMeasure η] {s : ℝ}
+    (hs : s ∈ interior (integrableExpSet id η)) {k : ℕ} (hk : 1 ≤ k) :
+    iteratedDeriv k (cgf id (η.tilted (fun x => s * x))) 0 = iteratedDeriv k (cgf id η) s := by
+  have hs_int : Integrable (fun x => Real.exp (s * x)) η :=
+    interior_subset (s := integrableExpSet id η) hs
+  let U : Set ℝ := interior (integrableExpSet id η)
+  have hU_open : IsOpen U := isOpen_interior
+  obtain ⟨r, hr, hball⟩ := Metric.nhds_basis_ball.mem_iff.mp (hU_open.mem_nhds hs)
+  have hloc : cgf id (η.tilted (fun x => s * x)) =ᶠ[𝓝 (0 : ℝ)]
+      fun u => cgf id η (s + u) - cgf id η s := by
+    filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hr] with u hu
+    have hsu_U : s + u ∈ U := by
+      apply hball
+      rw [Metric.mem_ball, Real.dist_eq] at hu ⊢
+      simpa using hu
+    exact cgf_tilted_mul hs_int (interior_subset (s := integrableExpSet id η) hsu_U)
+  rw [Filter.EventuallyEq.iteratedDeriv_eq k hloc]
+  have hshift : ∀ (m : ℕ), ∀ u ∈ Metric.ball (0 : ℝ) r,
+      iteratedDeriv m (fun v => cgf id η (s + v) - cgf id η s) u =
+        iteratedDeriv m (cgf id η) (s + u) - (if m = 0 then cgf id η s else 0) := by
+    intro m
+    induction m with
+    | zero =>
+      intro u _
+      simp
+    | succ m ih =>
+      intro u hu
+      have hsu_U : s + u ∈ U := by
+        apply hball
+        rw [Metric.mem_ball, Real.dist_eq] at hu ⊢
+        simpa using hu
+      have hloc_m : iteratedDeriv m (fun v => cgf id η (s + v) - cgf id η s) =ᶠ[𝓝 u]
+          fun v => iteratedDeriv m (cgf id η) (s + v) - (if m = 0 then cgf id η s else 0) := by
+        filter_upwards [Metric.isOpen_ball.mem_nhds hu] with v hv
+        exact ih v hv
+      have hd_base : HasDerivAt (iteratedDeriv m (cgf id η))
+          (iteratedDeriv (m + 1) (cgf id η) (s + u)) (s + u) := by
+        rw [iteratedDeriv_succ]
+        exact (analyticOnNhd_iteratedDeriv_cgf id η m (s + u) hsu_U).differentiableAt.hasDerivAt
+      have hd_comp : HasDerivAt
+          (fun v => iteratedDeriv m (cgf id η) (s + v) - (if m = 0 then cgf id η s else 0))
+          (iteratedDeriv (m + 1) (cgf id η) (s + u)) u := by
+        have hc := (hd_base.comp u ((hasDerivAt_id u).const_add s)).sub_const
+          (if m = 0 then cgf id η s else 0)
+        simpa using hc
+      rw [iteratedDeriv_succ, (hloc_m.hasDerivAt_iff.mpr hd_comp).deriv]
+      simp
+  have h0_mem : (0 : ℝ) ∈ Metric.ball (0 : ℝ) r := Metric.mem_ball_self hr
+  have hval := hshift k 0 h0_mem
+  have hkne : k ≠ 0 := Nat.one_le_iff_ne_zero.mp hk
+  simpa [hkne] using hval
+
+/-- At any interior tilt `s ∈ int(𝒟(η))`, the third CGF derivative `K_η'''(s)` equals the third
+cumulant `thirdCumulant (η.tilted (fun x => s * x))` of the tilted law `η^{(s)}`
+(`eq:characteristic-ratio-derivative`). -/
+theorem iteratedDeriv_three_cgf_eq_thirdCumulant_tilted
+    {η : Measure ℝ} [IsProbabilityMeasure η] {s : ℝ}
+    (hs : s ∈ interior (integrableExpSet id η)) :
+    iteratedDeriv 3 (cgf id η) s = thirdCumulant (η.tilted (fun x => s * x)) := by
+  have hs_int : Integrable (fun x => Real.exp (s * x)) η :=
+    interior_subset (s := integrableExpSet id η) hs
+  let _ : IsProbabilityMeasure (η.tilted (fun x => s * x)) := isProbabilityMeasure_tilted hs_int
+  rw [← iteratedDeriv_cgf_tilted_zero hs (by decide : 1 ≤ 3)]
+  exact iteratedDeriv_three_cgf_zero (zero_mem_interior_integrableExpSet_tilted hs)
+
+/-- Exponential tilting preserves nondegeneracy (`η ≠ dirac x`) for every admissible tilt. -/
+theorem tilted_ne_dirac {η : Measure ℝ} [IsProbabilityMeasure η]
+    (hn : ∀ x : ℝ, η ≠ Measure.dirac x) {s : ℝ}
+    (hs : Integrable (fun x => Real.exp (s * x)) η) :
+    ∀ x : ℝ, η.tilted (fun z => s * z) ≠ Measure.dirac x := by
+  intro x hdir
+  have hac := absolutelyContinuous_tilted (μ := η) (f := fun z => s * z) hs
+  have h0_tilt : (η.tilted (fun z => s * z)) ({x}ᶜ) = 0 := by
+    rw [hdir]
+    simp
+  have h0_η : η ({x}ᶜ) = 0 := hac h0_tilt
+  exact (measure_compl_singleton_pos_of_ne_dirac hn x).ne' h0_η
+
 end CGFDerivatives
+
+section CharacteristicRatio
+
+/-- Characteristic variance ratio `χ(s) = K_ν''(-s) / K_μ''(s)` (`eq:characteristic-ratio`). -/
+@[expose] noncomputable def characteristicRatio (μ ν : Measure ℝ) (s : ℝ) : ℝ :=
+  iteratedDeriv 2 (cgf id ν) (-s) / iteratedDeriv 2 (cgf id μ) s
+
+/-- Identification of `characteristicRatio μ ν s` with `Var(ν^{(-s)}) / Var(μ^{(s)})` on
+`stationaryTiltDomain μ ν` (`eq:characteristic-ratio`). -/
+theorem characteristicRatio_eq_variance_tilted {μ ν : Measure ℝ}
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {s : ℝ}
+    (hs : s ∈ stationaryTiltDomain μ ν) :
+    characteristicRatio μ ν s =
+      Var[id; ν.tilted (fun y => -s * y)] / Var[id; μ.tilted (fun x => s * x)] := by
+  obtain ⟨hsμ, hsν⟩ := mem_interior_integrableExpSet_of_mem_stationaryTiltDomain hs
+  rw [characteristicRatio, ← variance_tilted_mul hsν, ← variance_tilted_mul hsμ]
+  rfl
+
+/-- Strict positivity `0 < χ(s)` for nondegenerate boundary laws on `stationaryTiltDomain μ ν`. -/
+theorem characteristicRatio_pos {μ ν : Measure ℝ}
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
+    (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
+    {s : ℝ} (hs : s ∈ stationaryTiltDomain μ ν) :
+    0 < characteristicRatio μ ν s := by
+  obtain ⟨hsμ, hsν⟩ := mem_interior_integrableExpSet_of_mem_stationaryTiltDomain hs
+  exact div_pos (iteratedDeriv_two_cgf_pos_of_nonDirac hnν hsν)
+    (iteratedDeriv_two_cgf_pos_of_nonDirac hnμ hsμ)
+
+/-- Exact derivative of the characteristic ratio `χ(s)` on `stationaryTiltDomain μ ν`
+(`eq:characteristic-ratio-derivative`):
+`χ'(s) = -χ(s) * (K_μ'''(s) / K_μ''(s) + K_ν'''(-s) / K_ν''(-s)) = -χ(s) * C_3(μ^{(s)}, ν^{(-s)})`. -/
+theorem hasDerivAt_characteristicRatio {μ ν : Measure ℝ}
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
+    (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
+    {s : ℝ} (hs : s ∈ stationaryTiltDomain μ ν) :
+    HasDerivAt (characteristicRatio μ ν)
+      (-characteristicRatio μ ν s *
+        (iteratedDeriv 3 (cgf id μ) s / iteratedDeriv 2 (cgf id μ) s +
+          iteratedDeriv 3 (cgf id ν) (-s) / iteratedDeriv 2 (cgf id ν) (-s))) s ∧
+      iteratedDeriv 3 (cgf id μ) s / iteratedDeriv 2 (cgf id μ) s +
+          iteratedDeriv 3 (cgf id ν) (-s) / iteratedDeriv 2 (cgf id ν) (-s) =
+        nonlinearityCoeff (μ.tilted (fun x => s * x)) (ν.tilted (fun y => -s * y)) := by
+  obtain ⟨hsμ, hsν⟩ := mem_interior_integrableExpSet_of_mem_stationaryTiltDomain hs
+  have hvx_pos : 0 < iteratedDeriv 2 (cgf id μ) s :=
+    iteratedDeriv_two_cgf_pos_of_nonDirac hnμ hsμ
+  have hvy_pos : 0 < iteratedDeriv 2 (cgf id ν) (-s) :=
+    iteratedDeriv_two_cgf_pos_of_nonDirac hnν hsν
+  have hdμ : HasDerivAt (iteratedDeriv 2 (cgf id μ)) (iteratedDeriv 3 (cgf id μ) s) s := by
+    have h := (analyticOnNhd_iteratedDeriv_cgf id μ 2 s hsμ).differentiableAt.hasDerivAt
+    rwa [← iteratedDeriv_succ] at h
+  have hdν_b : HasDerivAt (iteratedDeriv 2 (cgf id ν)) (iteratedDeriv 3 (cgf id ν) (-s)) (-s) := by
+    have h := (analyticOnNhd_iteratedDeriv_cgf id ν 2 (-s) hsν).differentiableAt.hasDerivAt
+    rwa [← iteratedDeriv_succ] at h
+  have hdν : HasDerivAt (fun t => iteratedDeriv 2 (cgf id ν) (-t))
+      (-iteratedDeriv 3 (cgf id ν) (-s)) s := by
+    simpa [Function.comp_def] using hdν_b.comp s (hasDerivAt_id s).neg
+  have hquot := hdν.div hdμ hvx_pos.ne'
+  refine ⟨?_, ?_⟩
+  · refine hquot.congr_deriv ?_
+    dsimp [characteristicRatio]
+    field_simp [hvx_pos.ne', hvy_pos.ne']
+    ring
+  · unfold nonlinearityCoeff
+    rw [iteratedDeriv_three_cgf_eq_thirdCumulant_tilted hsμ,
+      iteratedDeriv_three_cgf_eq_thirdCumulant_tilted hsν,
+      ← variance_tilted_mul hsμ, ← variance_tilted_mul hsν]
+    rfl
+
+/-- Logarithmic derivative formula for the characteristic ratio (`eq:characteristic-ratio-derivative`):
+`-d/ds log χ(s) = K_μ'''(s) / K_μ''(s) + K_ν'''(-s) / K_ν''(-s) = C_3(μ^{(s)}, ν^{(-s)})`. -/
+theorem hasDerivAt_log_characteristicRatio {μ ν : Measure ℝ}
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
+    (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
+    {s : ℝ} (hs : s ∈ stationaryTiltDomain μ ν) :
+    HasDerivAt (fun t => Real.log (characteristicRatio μ ν t))
+      (-nonlinearityCoeff (μ.tilted (fun x => s * x)) (ν.tilted (fun y => -s * y))) s := by
+  obtain ⟨hdχ, hC3_eq⟩ := hasDerivAt_characteristicRatio hnμ hnν hs
+  have hχ_pos : 0 < characteristicRatio μ ν s := characteristicRatio_pos hnμ hnν hs
+  have hlog := hdχ.log hχ_pos.ne'
+  refine hlog.congr_deriv ?_
+  rw [hC3_eq]
+  field_simp [hχ_pos.ne']
+
+theorem neg_deriv_log_characteristicRatio {μ ν : Measure ℝ}
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
+    (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
+    {s : ℝ} (hs : s ∈ stationaryTiltDomain μ ν) :
+    -deriv (fun t => Real.log (characteristicRatio μ ν t)) s =
+      nonlinearityCoeff (μ.tilted (fun x => s * x)) (ν.tilted (fun y => -s * y)) := by
+  rw [(hasDerivAt_log_characteristicRatio hnμ hnν hs).deriv, neg_neg]
+
+end CharacteristicRatio
 
 section TiltedMeanFunction
 
@@ -894,6 +1147,51 @@ theorem exists_tilt_separation_and_controls
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle_Ctilt (by positivity)) hN23_nn
     linarith
   exact ⟨hmn_low, hmean_sep, hV_ctrl, heY_ctrl⟩
+
+/-- Under `APC` and nondegenerate boundary laws, `χ'(s) < 0` at every interior opposite tilt
+`s ∈ stationaryTiltDomain μ ν` (`eq:characteristic-ratio-derivative`,
+`prop:cumulant-dichotomy` (ii)). -/
+theorem deriv_characteristicRatio_neg
+    (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
+    (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
+    (hAPC : D.ApproxPolymerConvexOnGaps)
+    {s : ℝ} (hs : s ∈ stationaryTiltDomain μ ν) :
+    deriv (characteristicRatio μ ν) s < 0 := by
+  obtain ⟨hsμ, hsν⟩ := mem_interior_integrableExpSet_of_mem_stationaryTiltDomain hs
+  have hintμ : Integrable (fun x => Real.exp (s * x)) μ :=
+    interior_subset (s := integrableExpSet id μ) hsμ
+  have hintν : Integrable (fun y => Real.exp (-s * y)) ν :=
+    interior_subset (s := integrableExpSet id ν) hsν
+  let _ : IsProbabilityMeasure (μ.tilted (fun x => s * x)) := isProbabilityMeasure_tilted hintμ
+  let _ : IsProbabilityMeasure (ν.tilted (fun y => -s * y)) := isProbabilityMeasure_tilted hintν
+  have hnμ_s := tilted_ne_dirac hnμ hintμ
+  have hnν_s := tilted_ne_dirac hnν hintν
+  have hμs₃ : MemLp id 3 (μ.tilted (fun x => s * x)) := memLp_tilted_mul hsμ 3
+  have hνs₃ : MemLp id 3 (ν.tilted (fun y => -s * y)) := memLp_tilted_mul hsν 3
+  have hAPCs : (D.oppositeTilt s hintμ hintν).ApproxPolymerConvexOnGaps :=
+    hAPC.oppositeTilt s hintμ hintν
+  have hC3_pos : 0 < nonlinearityCoeff (μ.tilted (fun x => s * x)) (ν.tilted (fun y => -s * y)) :=
+    (D.oppositeTilt s hintμ hintν).nonlinearityCoeff_pos hnμ_s hnν_s hμs₃ hνs₃ hAPCs
+  have hχ_pos : 0 < characteristicRatio μ ν s := characteristicRatio_pos hnμ hnν hs
+  obtain ⟨hdχ, hC3_eq⟩ := hasDerivAt_characteristicRatio hnμ hnν hs
+  rw [hdχ.deriv, hC3_eq]
+  nlinarith
+
+/-- Under `APC` and nondegenerate boundary laws, the characteristic ratio `χ` is strictly
+decreasing on the entire interior opposite-tilt domain `stationaryTiltDomain μ ν`
+(`eq:characteristic-ratio-derivative`, `sec:boundary`). -/
+theorem strictAntiOn_characteristicRatio
+    (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
+    (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
+    (hAPC : D.ApproxPolymerConvexOnGaps) :
+    StrictAntiOn (characteristicRatio μ ν) (stationaryTiltDomain μ ν) := by
+  have hJ_open : IsOpen (stationaryTiltDomain μ ν) := isOpen_interior
+  refine strictAntiOn_of_deriv_neg (convex_stationaryTiltDomain μ ν) ?_ ?_
+  · intro s hs
+    exact (hasDerivAt_characteristicRatio hnμ hnν hs).1.continuousAt.continuousWithinAt
+  · intro s hs
+    rw [hJ_open.interior_eq] at hs
+    exact D.deriv_characteristicRatio_neg hnμ hnν hAPC hs
 
 end ConditionalUpdate
 
