@@ -1,8 +1,11 @@
 module
 
+public import LatticeGrowth.Analysis.CubicMGF
+public import LatticeGrowth.Analysis.ExitCGFExpansion
 public import LatticeGrowth.Analysis.ExitExtraction
 public import LatticeGrowth.Analysis.GapSlopeLimits
 public import LatticeGrowth.EW.Characteristic
+public import LatticeGrowth.KPZ.Localization
 public import LatticeGrowth.Model.Decoupling
 public import LatticeGrowth.Model.HeightEnvironment
 public import LatticeGrowth.Model.OppositeTilts
@@ -18,4 +21,5 @@ public import LatticeGrowth.Stationary.DiniPaths
 public import LatticeGrowth.Stationary.PathTiltComparison
 public import LatticeGrowth.Stationary.RainsEJS
 public import LatticeGrowth.Stationary.TiltedVarianceExit
+public import LatticeGrowth.Stationary.TiltedVarianceLower
 public import LatticeGrowth.Stationary.TransitionField
