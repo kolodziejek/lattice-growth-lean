@@ -25,6 +25,7 @@ public import LatticeGrowth.Stationary.BoundaryResponse
 public import LatticeGrowth.Stationary.DiniPaths
 public import LatticeGrowth.Stationary.Nonlinearity
 public import LatticeGrowth.Stationary.PathTiltComparison
+public import LatticeGrowth.Stationary.PrefixBoundaryTilt
 public import LatticeGrowth.Stationary.RainsEJS
 public import LatticeGrowth.Stationary.TiltedVarianceExit
 public import LatticeGrowth.Stationary.TiltedVarianceLower
