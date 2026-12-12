@@ -993,6 +993,192 @@ theorem exact_exit_mgf_le_of_zero_mem
   obtain ⟨C, hC_pos, hbd⟩ := D.exact_exit_mgf_le hnμ hPC hsstar hC₀ hJ2
   exact ⟨sstar, hsstar, C, hC_pos, hbd⟩
 
+/-- Uniform annealed fourth horizontal exit-moment estimate on any compact base-tilt interval
+`[s_lo, s_hi]` with interior margin `δ > 0` inside `stationaryTiltDomain μ ν` (`eq:tauX4` in
+`bf:lem:stationary-input`): whenever `|Δ_s(m, n)| ≤ A (m + n)^{2/3}`, we have
+`𝔼[𝔼_{Q^{(s,-s)}_{m,n}}[τ_X^4]] ≤ C (m + n)^{8/3}` for all `m, n : ℕ` (including `(0, 0)` and both
+axes). Notice `[s_lo, s_hi]` need not contain `0`. -/
+theorem exact_exit_fourth_moment_le_of_Icc
+    (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
+    (hPC : D.PolymerConvexOnGaps)
+    {s_lo s_hi δ A : ℝ} (hslo_hi : s_lo ≤ s_hi) (hδ : 0 < δ) (hA : 0 ≤ A)
+    (hJ : Icc (s_lo - 2 * δ) (s_hi + 2 * δ) ⊆ stationaryTiltDomain μ ν) :
+    ∃ C > 0,
+      ∀ {s : ℝ}, s ∈ Icc s_lo s_hi →
+      ∀ (m n : ℕ),
+        |cgfImbalance μ ν s m n| ≤ A * ((m : ℝ) + (n : ℝ)) ^ (2 / 3 : ℝ) →
+        Integrable
+            (fun ω => ∫ p, ((p.exit.1 : ℝ) ^ 4)
+              ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n)
+            uniformInputMeasure ∧
+          (∫ ω, ∫ p, ((p.exit.1 : ℝ) ^ 4)
+              ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n ∂uniformInputMeasure) ≤
+            C * ((m : ℝ) + (n : ℝ)) ^ (8 / 3 : ℝ) := by
+  have hsub_base : Icc s_lo s_hi ⊆ Icc (s_lo - 2 * δ) (s_hi + 2 * δ) := fun s hs =>
+    ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  have hcont_μ2 : ContinuousOn (iteratedDeriv 2 (cgf id μ)) (Icc s_lo s_hi) := fun s hs =>
+    (analyticOnNhd_iteratedDeriv_cgf id μ 2 s
+      ((mem_interior_integrableExpSet_of_mem_stationaryTiltDomain
+        (hJ (hsub_base hs))).1)).continuousAt.continuousWithinAt
+  obtain ⟨s_min, hs_min_mem, hs_min⟩ :=
+    isCompact_Icc.exists_isMinOn ⟨s_lo, le_rfl, hslo_hi⟩ hcont_μ2
+  let vmin : ℝ := iteratedDeriv 2 (cgf id μ) s_min
+  have hvmin_pos : 0 < vmin := iteratedDeriv_two_cgf_pos_of_nonDirac hnμ
+    ((mem_interior_integrableExpSet_of_mem_stationaryTiltDomain (hJ (hsub_base hs_min_mem))).1)
+  have hvmin_le : ∀ s ∈ Icc s_lo s_hi, vmin ≤ iteratedDeriv 2 (cgf id μ) s :=
+    fun s hs => isMinOn_iff.mp hs_min s hs
+  obtain ⟨C₁, hC₁_pos, hmgf⟩ :=
+    D.exact_exit_mgf_le_of_Icc hnμ hPC hslo_hi hδ zero_lt_one hJ
+  let C_out : ℝ := 256 * C₁ * Real.exp (C₁ + A / vmin)
+  have hC_out_pos : 0 < C_out := by dsimp [C_out]; positivity
+  refine ⟨C_out, hC_out_pos, ?_⟩
+  intro s hs m n hΔ
+  have hmeas_q : Measurable
+      (fun ω => ∫ p, ((p.exit.1 : ℝ) ^ 4)
+        ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n) :=
+    (measurable_integral_quenchedPathMeasure
+      (fun p : UpRightPath m n => (p.exit.1 : ℝ) ^ 4)).comp
+      ((D.measurable_transitionField (measurable_diniRoute hPC.monotoneOnGaps)).comp
+        (measurable_boundaryQuantileEnv_pc _ _))
+  have hint_q : Integrable
+      (fun ω => ∫ p, ((p.exit.1 : ℝ) ^ 4)
+        ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n)
+      uniformInputMeasure := by
+    refine (integrable_const ((m : ℝ) ^ 4)).mono'
+      hmeas_q.aestronglyMeasurable (ae_of_all _ fun ω => ?_)
+    have hnn : 0 ≤ ∫ p, ((p.exit.1 : ℝ) ^ 4)
+        ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n :=
+      integral_nonneg fun p => by positivity
+    have hbd : ∫ p, ((p.exit.1 : ℝ) ^ 4)
+        ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n ≤ (m : ℝ) ^ 4 := by
+      have hm := integral_mono (μ := D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n)
+        Integrable.of_finite Integrable.of_finite
+        (fun p : UpRightPath m n => pow_le_pow_left₀ (Nat.cast_nonneg (α := ℝ) p.exit.1)
+          (Nat.cast_le.mpr (exit_fst_le p) : (p.exit.1 : ℝ) ≤ (m : ℝ)) 4)
+      simpa only [integral_const, probReal_univ, one_smul] using hm
+    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
+    exact hbd
+  refine ⟨hint_q, ?_⟩
+  by_cases hmn0 : m + n = 0
+  · have hm0 : m = 0 := Nat.eq_zero_of_add_eq_zero_right hmn0
+    have hn0 : n = 0 := Nat.eq_zero_of_add_eq_zero_left hmn0
+    subst hm0; subst hn0
+    have hzero_q (ω : InputSite → ℝ) :
+        (∫ p, ((p.exit.1 : ℝ) ^ 4)
+          ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω 0 0) = 0 := by
+      refine integral_eq_zero_of_ae (ae_of_all _ fun p => ?_)
+      have hp0 : p.exit.1 = 0 := Nat.eq_zero_of_le_zero (exit_fst_le p)
+      simp [hp0]
+    simp_rw [hzero_q, integral_zero]
+    positivity
+  · let N : ℝ := (m : ℝ) + (n : ℝ)
+    have hN_ge1 : (1 : ℝ) ≤ N := by
+      have h1 : (1 : ℕ) ≤ m + n := Nat.one_le_iff_ne_zero.mpr hmn0
+      dsimp [N]
+      exact_mod_cast h1
+    have hN_pos : 0 < N := zero_lt_one.trans_le hN_ge1
+    have hmax : max (m : ℝ) (n : ℝ) ≤ 1 * N := by
+      rw [one_mul]
+      exact max_le (le_add_of_nonneg_right (Nat.cast_nonneg (α := ℝ) n))
+        (le_add_of_nonneg_left (Nat.cast_nonneg (α := ℝ) m))
+    let t : ℝ := N ^ (-2 / 3 : ℝ)
+    have ht_pos : 0 < t := Real.rpow_pos_of_pos hN_pos _
+    have ht_le1 : t ≤ 1 :=
+      (Real.rpow_le_rpow_of_exponent_le hN_ge1 (by norm_num : (-2 / 3 : ℝ) ≤ 0)).trans_eq
+        (Real.rpow_zero N)
+    obtain ⟨hexp_int, hexp_bd⟩ := hmgf hs hN_ge1 hmax ht_pos.le ht_le1
+    have hNt32 : N * t ^ (3 / 2 : ℝ) = 1 := by
+      dsimp [t]
+      rw [← Real.rpow_mul hN_pos.le]
+      have hN1 : N = N ^ (1 : ℝ) := (Real.rpow_one N).symm
+      calc
+        N * N ^ ((-2 / 3 : ℝ) * (3 / 2 : ℝ))
+          = N ^ (1 : ℝ) * N ^ ((-2 / 3 : ℝ) * (3 / 2 : ℝ)) := by rw [← hN1]
+        _ = 1 := by rw [← Real.rpow_add hN_pos]; norm_num
+    have hvx_ge : vmin ≤ iteratedDeriv 2 (cgf id μ) s := hvmin_le s hs
+    have hvx_pos : 0 < iteratedDeriv 2 (cgf id μ) s := hvmin_pos.trans_le hvx_ge
+    have htds_le :
+        t * max (cgfImbalance μ ν s m n / iteratedDeriv 2 (cgf id μ) s) 0 ≤ A / vmin := by
+      have hmax_ds :
+          max (cgfImbalance μ ν s m n / iteratedDeriv 2 (cgf id μ) s) 0 ≤
+            (A / vmin) * N ^ (2 / 3 : ℝ) := by
+        refine max_le ?_ (by positivity)
+        calc
+          cgfImbalance μ ν s m n / iteratedDeriv 2 (cgf id μ) s
+            ≤ |cgfImbalance μ ν s m n| / iteratedDeriv 2 (cgf id μ) s :=
+              div_le_div_of_nonneg_right (le_abs_self _) hvx_pos.le
+          _ ≤ |cgfImbalance μ ν s m n| / vmin :=
+              div_le_div_of_nonneg_left (abs_nonneg _) hvmin_pos hvx_ge
+          _ ≤ (A * N ^ (2 / 3 : ℝ)) / vmin :=
+              div_le_div_of_nonneg_right hΔ hvmin_pos.le
+          _ = (A / vmin) * N ^ (2 / 3 : ℝ) := by ring
+      have hm := mul_le_mul_of_nonneg_left hmax_ds ht_pos.le
+      have hcancel : t * ((A / vmin) * N ^ (2 / 3 : ℝ)) = A / vmin := by
+        dsimp [t]
+        calc
+          N ^ (-2 / 3 : ℝ) * (A / vmin * N ^ (2 / 3 : ℝ))
+            = (A / vmin) * (N ^ (-2 / 3 : ℝ) * N ^ (2 / 3 : ℝ)) := by ring
+          _ = A / vmin := by rw [← Real.rpow_add hN_pos]; norm_num
+      linarith
+    have hexp_const :
+        (∫ ω, ∫ p, Real.exp (t * (p.exit.1 : ℝ))
+          ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n ∂uniformInputMeasure) ≤
+          C₁ * Real.exp (C₁ + A / vmin) := by
+      refine hexp_bd.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hC₁_pos.le)
+      have h1 : C₁ * (N * t ^ (3 / 2 : ℝ)) = C₁ := by rw [hNt32, mul_one]
+      linarith
+    have hpow4_le_exp : ∀ {x : ℝ}, 0 ≤ x → x ^ 4 ≤ 256 * Real.exp x := by
+      intro x hx
+      have h1 : x / 4 ≤ Real.exp (x / 4) := by linarith [Real.add_one_le_exp (x / 4)]
+      have h4 : (x / 4) ^ 4 ≤ (Real.exp (x / 4)) ^ 4 :=
+        pow_le_pow_left₀ (by positivity) h1 4
+      have hexp4 : (Real.exp (x / 4)) ^ 4 = Real.exp x := by
+        rw [← Real.exp_nat_mul]
+        congr 1; ring
+      rw [hexp4, div_pow] at h4
+      norm_num at h4
+      linarith
+    have hpt_ω (ω : InputSite → ℝ) :
+        t ^ 4 * (∫ p, ((p.exit.1 : ℝ) ^ 4)
+          ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n) ≤
+        256 * ∫ p, Real.exp (t * (p.exit.1 : ℝ))
+          ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n := by
+      rw [← integral_const_mul, ← integral_const_mul]
+      refine integral_mono (μ := D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n)
+        Integrable.of_finite Integrable.of_finite fun p => ?_
+      have hx_nn : 0 ≤ t * (p.exit.1 : ℝ) := mul_nonneg ht_pos.le (Nat.cast_nonneg _)
+      simpa only [mul_pow] using hpow4_le_exp hx_nn
+    have hint_le := integral_mono (hint_q.const_mul (t ^ 4)) (hexp_int.const_mul 256) hpt_ω
+    rw [integral_const_mul, integral_const_mul] at hint_le
+    have ht4_bd :
+        t ^ 4 * (∫ ω, ∫ p, ((p.exit.1 : ℝ) ^ 4)
+          ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n ∂uniformInputMeasure) ≤
+          C_out := by
+      have hm := mul_le_mul_of_nonneg_left hexp_const (by norm_num : (0 : ℝ) ≤ 256)
+      dsimp [C_out]
+      linarith
+    have hmul_N := mul_le_mul_of_nonneg_right ht4_bd (by positivity : 0 ≤ N ^ (8 / 3 : ℝ))
+    have ht4_cancel : t ^ 4 * N ^ (8 / 3 : ℝ) = 1 := by
+      dsimp [t]
+      rw [← Real.rpow_natCast (N ^ (-2 / 3 : ℝ)) 4, ← Real.rpow_mul hN_pos.le,
+        ← Real.rpow_add hN_pos]
+      norm_num
+    have hlhs_eq :
+        t ^ 4 * (∫ ω, ∫ p, ((p.exit.1 : ℝ) ^ 4)
+          ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n ∂uniformInputMeasure) *
+            N ^ (8 / 3 : ℝ) =
+        ∫ ω, ∫ p, ((p.exit.1 : ℝ) ^ 4)
+          ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n ∂uniformInputMeasure := by
+      calc
+        t ^ 4 * (∫ ω, ∫ p, ((p.exit.1 : ℝ) ^ 4)
+            ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n ∂uniformInputMeasure) *
+              N ^ (8 / 3 : ℝ)
+          = (∫ ω, ∫ p, ((p.exit.1 : ℝ) ^ 4)
+              ∂D.diniPathMeasure hPC.monotoneOnGaps s (-s) ω m n ∂uniformInputMeasure) *
+                (t ^ 4 * N ^ (8 / 3 : ℝ)) := by ring
+        _ = _ := by rw [ht4_cancel, mul_one]
+    rwa [hlhs_eq] at hmul_N
+
 end ConditionalUpdate
 
 /-! ### 3. Coupled boundary perturbation estimate (`lem:tails-boundary`) -/
@@ -1651,12 +1837,13 @@ variable {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure �
 variable (D : ConditionalUpdate μ ν)
 
 /-- Coupled boundary perturbation estimate under microscopic convexity `C` (`lem:tails-boundary`):
-assuming `0 ∈ int(𝒟(μ) ∩ 𝒟(ν))` (in fact `0 ∈ int(𝒟(μ))` suffices!), there exist `C_b > 0` and
-`δ_b > 0` such that for all `m, n : ℕ` and all `0 ≤ δ ≤ δ_b`,
+assuming `0 ∈ int(𝒟(μ))` (requiring exponential moments near `0` only on the perturbed horizontal
+boundary law `μ`), there exist `C_b > 0` and `δ_b > 0` such that for all `m, n : ℕ` and all
+`0 ≤ δ ≤ δ_b`,
 `𝔼[exp(δ (H_{m,n} - H^{(-δ,0)}_{m,n}))] ≤ √2 (𝔼[𝔼_{Q_{m,n}}[exp(2 C_b δ^2 τ_X)]])^{1/2}`. -/
 theorem coupled_boundary_perturbation_mgf_le_of_convex
     (hC : D.ConvexOnGaps)
-    (hdom : 0 ∈ interior (integrableExpSet id μ ∩ integrableExpSet id ν)) :
+    (hdom_μ : 0 ∈ interior (integrableExpSet id μ)) :
     ∃ C_b > 0, ∃ δ_b > 0,
       ∀ (m n : ℕ) {δ : ℝ}, 0 ≤ δ → δ ≤ δ_b →
         Integrable
@@ -1672,16 +1859,19 @@ theorem coupled_boundary_perturbation_mgf_le_of_convex
               Real.sqrt
                 (∫ ω, ∫ p, Real.exp (2 * C_b * δ ^ 2 * (p.exit.1 : ℝ))
                   ∂D.diniPathMeasure hC.monotoneOnGaps 0 0 ω m n ∂uniformInputMeasure) := by
-  -- 1. Extract `[ -s₁, s₁ ] ⊆ interior (integrableExpSet id μ)` and scales `s_* = s₁ / 4`, `t₀ = s₁ / 8`.
-  obtain ⟨sstar0, hsstar0, hJ⟩ := exists_Icc_subset_stationaryTiltDomain hdom
-  obtain ⟨hμI, _⟩ := Icc_subset_interior_integrableExpSet_of_stationaryTiltDomain (by ring) hJ
-  let sstar : ℝ := sstar0
-  have hsstar : 0 < sstar := hsstar0
+  -- 1. Extract `[-4 s_*, 4 s_*] ⊆ interior (integrableExpSet id μ)` and set `t₀ = s_* / 2`.
+  obtain ⟨r_μ, hr_μ, hball_μ⟩ :=
+    Metric.nhds_basis_ball.mem_iff.mp (isOpen_interior.mem_nhds hdom_μ)
+  let sstar : ℝ := r_μ / 5
+  have hsstar : 0 < sstar := by dsimp [sstar]; positivity
   let t₀ : ℝ := sstar / 2
   have ht₀_pos : 0 < t₀ := by dsimp [t₀]; positivity
   -- Note `s ∈ [-sstar, 0]` and `± 2 t₀ = ± sstar` stay inside `[-2 sstar, sstar] ⊆ [-4 sstar, 4 sstar]`.
   have hmem_μ (z : ℝ) (hz : z ∈ Icc (-4 * sstar) (4 * sstar)) :
-      z ∈ interior (integrableExpSet id μ) := hμI hz
+      z ∈ interior (integrableExpSet id μ) := by
+    apply hball_μ
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_lt]
+    exact ⟨by dsimp [sstar] at hz; linarith [hz.1], by dsimp [sstar] at hz; linarith [hz.2]⟩
   -- 2. Lipschitz bound on `φ₊(s) = exp(K_μ(s + 2 t₀) - K_μ(s))` and `φ₋(s) = exp(K_μ(s - 2 t₀) - K_μ(s))`
   --    over `s ∈ [-sstar, 0]`.
   let φ_pos : ℝ → ℝ := fun s => Real.exp (cgf id μ (s + 2 * t₀) - cgf id μ s)
@@ -2244,7 +2434,10 @@ theorem coupled_boundary_perturbation_mgf_le
                   ∂D.diniPathMeasure hPC.monotoneOnGaps 0 0 ω m n ∂uniformInputMeasure) := by
   have hC : D.ConvexOnGaps := hPC.approxPolymerConvexOnGaps.convexOnGaps
   have hM_eq : hC.monotoneOnGaps = hPC.monotoneOnGaps := Subsingleton.elim _ _
-  simpa only [hM_eq] using D.coupled_boundary_perturbation_mgf_le_of_convex hC hdom
+  have hdom_μ : 0 ∈ interior (integrableExpSet id μ) := by
+    rw [interior_inter] at hdom
+    exact hdom.1
+  simpa only [hM_eq] using D.coupled_boundary_perturbation_mgf_le_of_convex hC hdom_μ
 
 end ConditionalUpdate
 
