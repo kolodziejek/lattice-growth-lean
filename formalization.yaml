@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Palomar accepts named author and maintainer records with a separate ORCID iD.
 version: "v0.4"
 
 project:
@@ -18,8 +18,12 @@ project:
     characteristic rays. The development also characterizes affine
     regression by cumulants and classifies the convex rules with
     vanishing nonlinearity.
-  authors: ["Bartosz Kołodziejek"]
-  responsible_maintainers: ["Bartosz Kołodziejek"]
+  authors:
+    - name: "Bartosz Kołodziejek"
+      orcid: "0000-0002-5220-9012"
+  responsible_maintainers:
+    - name: "Bartosz Kołodziejek"
+      orcid: "0000-0002-5220-9012"
   license: "Apache-2.0"
 
 classification:
@@ -28,7 +32,13 @@ classification:
 
 sources:
   - title: "KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models"
-    authors: ["Bartosz Kołodziejek", "Evan Sorensen", "Xiaolin Zeng"]
+    authors:
+      - name: "Bartosz Kołodziejek"
+        orcid: "0000-0002-5220-9012"
+      - name: "Evan Sorensen"
+        orcid: "0000-0003-2987-0889"
+      - name: "Xiaolin Zeng"
+        orcid: "0000-0002-4226-400X"
     type: "paper"
     relationship: "formalizes"
     id: "sha256:389e07fc2bc42ede90a105c6fc6a4fd79d3100ce44624341962987868f93648f"
