@@ -25,6 +25,9 @@ public import LatticeGrowth.Model.TiltMonotonicity
 public import LatticeGrowth.Path.ExitOrder
 public import LatticeGrowth.Path.ExponentialComparison
 public import LatticeGrowth.PointSource.Field
+public import LatticeGrowth.PointSource.Shape
+public import LatticeGrowth.PointSource.StationaryInput
+public import LatticeGrowth.PointSource.VerticalExit
 public import LatticeGrowth.Probability.RandomizedInversion
 public import LatticeGrowth.Stationary.BoundaryComparison
 public import LatticeGrowth.Stationary.BoundaryResponse
