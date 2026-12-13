@@ -30,7 +30,7 @@ jobs:
           build: 'false'
       - name: Fetch compiled mathlib imports
         run: |
-          git grep -hE '^((public|meta|private|all) +)*import +Mathlib(\.|$)' -- 'LatticeGrowth*.lean' |
+          git grep -hE '^((public|meta|private|all) +)*import +Mathlib(\.|$)' -- 'LatticeGrowth*.lean' 'Challenge.lean' |
             awk '{for (i=1; i<=NF; i++) if ($i ~ /^Mathlib(\.|$)/) print $i}' |
             sort -u | xargs -r lake exe cache get
       - name: Check manuscript, build library and audit axioms

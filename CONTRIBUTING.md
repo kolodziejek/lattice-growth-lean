@@ -1,5 +1,19 @@
 # Contributing a proof
 
+## Scope and reproducibility
+
+The principal-results milestone is complete. For maintenance, start from the
+[proof index](docs/work-packages.md) and compare the affected declarations
+with the [pinned working manuscript](manuscript/README.md). The source hashes
+in this private checkout are checked by `scripts/check.sh`. The distributable
+formalization can be verified separately with `scripts/check-lean.sh`.
+
+Keep the declarations in `Challenge.lean` self-contained and independent of
+the proof library. Its deliberate holes are restricted to the eight theorem
+bodies in `comparator.json`. Use `Solution.lean` to prove the corresponding
+statements. Changes to a compared statement must also update the
+[metadata](formalization.yaml), README links and [verification guide](docs/verification.md).
+
 ## Claim and coordinate
 
 Use one issue per independently reviewable result. Search the [open and closed issues](https://github.com/kolodziejek/lattice-growth-lean/issues?q=is%3Aissue) for the package ID and source label. Claim an existing issue before starting. If the project has only a package row for the result, open a proof-task issue for that row or for one named lemma within it. Mark the intended module, exact TeX label, base commit and prerequisite PRs. Two workers can split a package at a named lemma by agreeing on its statement and file ownership in the issue.
@@ -22,6 +36,17 @@ Run `scripts/check.sh` from the repository root. To work on one module, use `lak
 The reviewer compares the elaborated type and its definitions to the pinned source. Check the direction of the implication, sign and scale, order of quantifiers, domain restrictions, law vs. coupling, independence and integrability. Look through structure fields and local hypotheses for any instance of the desired conclusion. For probabilistic results, check that real-valued integrals, derivatives, variance and infima are used on their intended domains. Green CI establishes the formal proof of its Lean statement. This mathematical review establishes correspondence with the manuscript.
 
 The PR handoff names the exported declarations, gives the verification command and outcome, records deviations from the paper's proof and identifies which package can now consume the work. On aggregate results, link every imported intermediate PR. Before declaring a headline theorem complete, the integrator checks its public type against the [result contract](docs/results.md), records the declaration in the README and reruns the build and audit.
+
+## Public release preparation
+
+This development repository contains a working draft with editorial material.
+Keep it private. After committing and verifying the release, export a clean
+directory with `python3 scripts/export-source.py ../lattice-growth-release`.
+This copies the checked code, documentation, build pins, metadata and license
+from HEAD. It excludes the manuscript, bibliography, issue templates, local
+artifacts and Git history. Check the exported directory independently before
+publication. A future public repository should start from those files with
+fresh history and use its own full commit hash for Palomar.
 
 ## Offline contributors
 
