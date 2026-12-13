@@ -26,7 +26,10 @@ public import LatticeGrowth.Model.StationaryTilts
 public import LatticeGrowth.Model.TiltMonotonicity
 public import LatticeGrowth.Path.ExitOrder
 public import LatticeGrowth.Path.ExponentialComparison
+public import LatticeGrowth.Probability.GammaCharacterization
+public import LatticeGrowth.Probability.GaussianCharacterization
 public import LatticeGrowth.Probability.RandomizedInversion
+public import LatticeGrowth.Stationary.AffineClassification
 public import LatticeGrowth.Stationary.BoundaryComparison
 public import LatticeGrowth.Stationary.BoundaryResponse
 public import LatticeGrowth.Stationary.DiniPaths
