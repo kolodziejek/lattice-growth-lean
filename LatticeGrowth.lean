@@ -5,8 +5,10 @@ public import LatticeGrowth.Analysis.CubicMGF
 public import LatticeGrowth.Analysis.ExitCGFExpansion
 public import LatticeGrowth.Analysis.ExitExtraction
 public import LatticeGrowth.Analysis.GapSlopeLimits
+public import LatticeGrowth.Analysis.LaplaceUniqueness
 public import LatticeGrowth.Analysis.PolymerConvexity
 public import LatticeGrowth.EW.Characteristic
+public import LatticeGrowth.EW.Regression
 public import LatticeGrowth.KPZ.ExactExit
 public import LatticeGrowth.KPZ.Localization
 public import LatticeGrowth.KPZ.MixedBoundary
@@ -32,7 +34,10 @@ public import LatticeGrowth.PointSource.Shape
 public import LatticeGrowth.PointSource.ShapeBound
 public import LatticeGrowth.PointSource.StationaryInput
 public import LatticeGrowth.PointSource.VerticalExit
+public import LatticeGrowth.Probability.GammaCharacterization
+public import LatticeGrowth.Probability.GaussianCharacterization
 public import LatticeGrowth.Probability.RandomizedInversion
+public import LatticeGrowth.Stationary.AffineClassification
 public import LatticeGrowth.Stationary.BoundaryComparison
 public import LatticeGrowth.Stationary.BoundaryResponse
 public import LatticeGrowth.Stationary.DiniPaths
