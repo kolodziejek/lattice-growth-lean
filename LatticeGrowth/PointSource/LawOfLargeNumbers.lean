@@ -381,8 +381,10 @@ theorem pointSource_lln_l2_rate
 Under nondegenerate laws `μ, ν`, `(PC)`, and `(BI)`, for every fixed `λ ∈ 𝒥` and `x, y > 0` with
 `x / y = χ(λ)`:
 1. `𝔣(x, y) = ℓ_λ(x, y)`.
-2. `H□_{⌊Nx⌋, ⌊Ny⌋} / N → 𝔣(x, y)` in `L²` as `N → ∞`.
-3. `H□_{⌊Nx⌋, ⌊Ny⌋} / N → 𝔣(x, y)` almost surely under `uniformInputMeasure` as `N → ∞`. -/
+2. Eventually `(⌊Nx⌋, ⌊Ny⌋) ∈ ℤ_{>0}^2` (strictly off the `-∞` exterior axes).
+3. `H□_{⌊Nx⌋, ⌊Ny⌋} / N ∈ L²(uniformInputMeasure)` for every `N : ℕ`.
+4. `H□_{⌊Nx⌋, ⌊Ny⌋} / N → 𝔣(x, y)` in `L²` (both in `eLpNorm · 2` and in mean square) as `N → ∞`.
+5. `H□_{⌊Nx⌋, ⌊Ny⌋} / N → 𝔣(x, y)` almost surely under `uniformInputMeasure` as `N → ∞`. -/
 theorem pointSource_law_of_large_numbers
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
     (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
@@ -391,6 +393,13 @@ theorem pointSource_law_of_large_numbers
     {lam x y : ℝ} (hlam : lam ∈ stationaryTiltDomain μ ν)
     (hx : 0 < x) (hy : 0 < y) (hxy : x / y = characteristicRatio μ ν lam) :
     shapeFunction μ ν (x, y) = shapeLinear μ ν lam (x, y) ∧
+    (∀ᶠ N : ℕ in atTop, 1 ≤ Nat.floor ((N : ℝ) * x) ∧ 1 ≤ Nat.floor ((N : ℝ) * y)) ∧
+    (∀ N : ℕ, MemLp (fun ω =>
+        D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x)) (Nat.floor ((N : ℝ) * y)) / (N : ℝ))
+      2 uniformInputMeasure) ∧
+    Tendsto (fun N : ℕ => eLpNorm (fun ω =>
+        D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x)) (Nat.floor ((N : ℝ) * y)) / (N : ℝ) -
+          shapeFunction μ ν (x, y)) 2 uniformInputMeasure) atTop (𝓝 0) ∧
     Tendsto (fun N : ℕ => ∫ ω,
         (D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x)) (Nat.floor ((N : ℝ) * y)) / (N : ℝ) -
           shapeFunction μ ν (x, y)) ^ 2 ∂uniformInputMeasure) atTop (𝓝 0) ∧
@@ -407,7 +416,38 @@ theorem pointSource_law_of_large_numbers
   have hf_eq : shapeFunction μ ν (x, y) = shapeLinear μ ν lam (x, y) := by
     rw [hlam_eq]
     exact (D.shapeFunction_eq_shapeLinear_characteristicTilt hnμ hnν hAPC hsec).1
-  -- 2. `L²` convergence from the `O(N^{-4/3})` rate.
+  -- 2. Eventually strictly off the exterior `-∞` axes.
+  have hev_pos : ∀ᶠ N : ℕ in atTop,
+      1 ≤ Nat.floor ((N : ℝ) * x) ∧ 1 ≤ Nat.floor ((N : ℝ) * y) := by
+    filter_upwards [eventually_ge_atTop (max (Nat.ceil (1 / x)) (Nat.ceil (1 / y)))] with N hN
+    have hNx : (1 : ℝ) ≤ (N : ℝ) * x := by
+      have h1 : (Nat.ceil (1 / x) : ℝ) ≤ (N : ℝ) := by exact_mod_cast (le_max_left _ _).trans hN
+      exact (div_le_iff₀ hx).mp ((Nat.le_ceil (1 / x)).trans h1)
+    have hNy : (1 : ℝ) ≤ (N : ℝ) * y := by
+      have h1 : (Nat.ceil (1 / y) : ℝ) ≤ (N : ℝ) := by exact_mod_cast (le_max_right _ _).trans hN
+      exact (div_le_iff₀ hy).mp ((Nat.le_ceil (1 / y)).trans h1)
+    exact ⟨Nat.le_floor (by exact_mod_cast hNx), Nat.le_floor (by exact_mod_cast hNy)⟩
+  -- 3. `MemLp · 2` for every `N : ℕ` (including the finitely many exterior-axis indices).
+  have hps_mem_all := (D.pointSource_memLp_two_and_coarse_bound hD hBI ⟨lam, hlam⟩).1
+  have hmem_all : ∀ N : ℕ, MemLp (fun ω =>
+      D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x)) (Nat.floor ((N : ℝ) * y)) / (N : ℝ))
+      2 uniformInputMeasure := by
+    intro N
+    have habs_mem : MemLp (fun ω => D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x))
+        (Nat.floor ((N : ℝ) * y))) 2 uniformInputMeasure := by
+      by_cases h : 1 ≤ Nat.floor ((N : ℝ) * x) ∧ 1 ≤ Nat.floor ((N : ℝ) * y)
+      · simp only [pointSourceAbsHeight, h, and_self, ↓reduceIte]
+        exact hps_mem_all _ _
+      · simp only [pointSourceAbsHeight, h, ↓reduceIte]
+        exact memLp_const 0
+    have hrew : (fun ω => D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x))
+        (Nat.floor ((N : ℝ) * y)) / (N : ℝ)) =
+      fun ω => (N : ℝ)⁻¹ * D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x))
+        (Nat.floor ((N : ℝ) * y)) := by
+      funext ω; rw [div_eq_inv_mul]
+    rw [hrew]
+    exact habs_mem.const_mul (N : ℝ)⁻¹
+  -- 4. `L²` convergence (both in mean square and in `eLpNorm · 2`) from the `O(N^{-4/3})` rate.
   obtain ⟨C, hC_pos, N₀, hrate⟩ :=
     D.pointSource_lln_l2_rate hnμ hnν hPC hBI hlam hx hy hxy
   have hL2 : Tendsto (fun N : ℕ => ∫ ω,
@@ -422,7 +462,36 @@ theorem pointSource_law_of_large_numbers
     · exact Filter.Eventually.of_forall fun N => integral_nonneg fun _ => sq_nonneg _
     · filter_upwards [eventually_ge_atTop N₀] with N hN
       exact (hrate N hN).2
-  -- 3. Almost-sure convergence via Chebyshev + first Borel–Cantelli.
+  have heLpNorm_eq (N : ℕ) :
+      eLpNorm (fun ω => D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x))
+        (Nat.floor ((N : ℝ) * y)) / (N : ℝ) - shapeFunction μ ν (x, y)) 2 uniformInputMeasure =
+      ENNReal.ofReal (Real.sqrt (∫ ω, (D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x))
+        (Nat.floor ((N : ℝ) * y)) / (N : ℝ) - shapeFunction μ ν (x, y)) ^ 2
+        ∂uniformInputMeasure)) := by
+    let g : (InputSite → ℝ) → ℝ := fun ω =>
+      D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x)) (Nat.floor ((N : ℝ) * y)) / (N : ℝ) -
+        shapeFunction μ ν (x, y)
+    have hg_mem : MemLp g 2 uniformInputMeasure := (hmem_all N).sub (memLp_const _)
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) hg_mem.aestronglyMeasurable]
+    have hen : (fun ω => ‖g ω‖ₑ ^ (2 : ENNReal).toReal) = fun ω => ENNReal.ofReal ((g ω) ^ 2) := by
+      funext ω
+      rw [ENNReal.toReal_ofNat, ENNReal.rpow_two, Real.enorm_eq_ofReal_abs,
+        ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+    rw [hen, ← ofReal_integral_eq_lintegral_ofReal hg_mem.integrable_sq
+      (ae_of_all _ fun _ => sq_nonneg _), ENNReal.toReal_ofNat, Real.sqrt_eq_rpow]
+    exact ENNReal.ofReal_rpow_of_nonneg (integral_nonneg (μ := uniformInputMeasure)
+      fun ω => sq_nonneg (g ω)) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  have hL2_norm : Tendsto (fun N : ℕ => eLpNorm (fun ω =>
+        D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x)) (Nat.floor ((N : ℝ) * y)) / (N : ℝ) -
+          shapeFunction μ ν (x, y)) 2 uniformInputMeasure) atTop (𝓝 0) := by
+    simp_rw [heLpNorm_eq]
+    have hsqrt : Tendsto (fun N : ℕ => Real.sqrt (∫ ω,
+        (D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x)) (Nat.floor ((N : ℝ) * y)) / (N : ℝ) -
+          shapeFunction μ ν (x, y)) ^ 2 ∂uniformInputMeasure)) atTop (𝓝 0) := by
+      simpa only [Function.comp_def, Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp hL2
+    simpa only [Function.comp_def, ENNReal.ofReal_zero] using
+      (ENNReal.continuous_ofReal.tendsto 0).comp hsqrt
+  -- 5. Almost-sure convergence via Chebyshev + first Borel–Cantelli.
   have hae : ∀ᵐ ω ∂uniformInputMeasure,
       Tendsto (fun N : ℕ =>
         D.pointSourceAbsHeight ω (Nat.floor ((N : ℝ) * x)) (Nat.floor ((N : ℝ) * y)) / (N : ℝ))
@@ -431,6 +500,6 @@ theorem pointSource_law_of_large_numbers
       (fun N => (D.measurable_pointSourceAbsHeight hD _ _).div_const _)
       (fun N hN => ((hrate N hN).1.sub (memLp_const _)).integrable_sq)
       (fun N hN => (hrate N hN).2)
-  exact ⟨hf_eq, hL2, hae⟩
+  exact ⟨hf_eq, hev_pos, hmem_all, hL2_norm, hL2, hae⟩
 
 end LatticeGrowth.ConditionalUpdate

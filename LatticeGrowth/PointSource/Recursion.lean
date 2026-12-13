@@ -143,6 +143,24 @@ theorem sum_cutKernel_exitTargets (hD : D.MonotoneOnGaps) (z : ℕ × ℕ) :
     D.sum_cutPathMeasure_exitTargets_eq_one hD _ z ω
   rw [integral_congr_ae (ae_of_all _ hpt), integral_const, probReal_univ, one_smul]
 
+/-- The annealed exit kernel `cutKernel` vanishes outside `exitTargets z` (`bf:lem:recursion`). -/
+theorem cutKernel_eq_zero_of_notMem (hD : D.MonotoneOnGaps) (z : ℕ × ℕ) {w : ℕ × ℕ}
+    (hw : w ∉ exitTargets z) : D.cutKernel hD z w = 0 := by
+  have hempty : {π : UpRightPath (halfCeil z).1 (halfCeil z).2 |
+      ((halfFloor z).1 + π.exit.1, (halfFloor z).2 + π.exit.2) = w} = ∅ := by
+    ext π
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    intro h
+    exact hw (h ▸ exit_add_mem_exitTargets z π)
+  simp only [cutKernel, hempty, measureReal_empty, integral_zero]
+
+/-- Any `w : ℕ × ℕ` with positive annealed transition probability `P(z, w) > 0` lies in
+`exitTargets z` (`bf:lem:recursion`, `bf:eq:chain-size`). -/
+theorem mem_exitTargets_of_cutKernel_pos (hD : D.MonotoneOnGaps) (z : ℕ × ℕ) {w : ℕ × ℕ}
+    (hw : 0 < D.cutKernel hD z w) : w ∈ exitTargets z := by
+  by_contra hnot
+  linarith [D.cutKernel_eq_zero_of_notMem hD z hnot]
+
 /-- Expanding a quenched expectation of a function of `W = z⁻ + (τ_X, τ_Y)` over `exitTargets z`. -/
 private theorem quenched_integral_eq_sum_exitTargets (hD : D.MonotoneOnGaps) (s : ℝ) (z : ℕ × ℕ)
     (ω : InputSite → ℝ) (g : ℕ × ℕ → ℝ) :
@@ -175,21 +193,6 @@ private theorem quenched_integral_eq_sum_exitTargets (hD : D.MonotoneOnGaps) (s 
         {q : UpRightPath (halfCeil z).1 (halfCeil z).2 | W q = w} :=
     integral_indicator_one MeasurableSet.of_discrete
   rw [hind]
-
-/-- Square integrability of the opposite-tilted common-uniform stationary height. -/
-theorem memLp_coupledHeight_oppositeTilt {s : ℝ} (hs : s ∈ stationaryTiltDomain μ ν) (m n : ℕ) :
-    MemLp (fun ω => D.coupledHeight s (-s) ω m n) 2 uniformInputMeasure := by
-  obtain ⟨hsμ, hsν⟩ := mem_interior_integrableExpSet_of_mem_stationaryTiltDomain hs
-  have hμ_exp : Integrable (fun x => Real.exp (s * x)) μ :=
-    interior_subset (s := integrableExpSet id μ) hsμ
-  have hν_exp : Integrable (fun y => Real.exp (-s * y)) ν :=
-    interior_subset (s := integrableExpSet id ν) hsν
-  have : IsProbabilityMeasure (μ.tilted (fun x => s * x)) := isProbabilityMeasure_tilted hμ_exp
-  have : IsProbabilityMeasure (ν.tilted (fun y => -s * y)) := isProbabilityMeasure_tilted hν_exp
-  have hcov := (D.oppositeTilt s hμ_exp hν_exp).height_covariance
-    (memLp_tilted_mul hsμ 2) (memLp_tilted_mul hsν 2) m n
-  exact hcov.1.comp_measurePreserving (measurePreserving_boundaryQuantileEnvironment
-    (μ.tilted (fun x => s * x)) (ν.tilted (fun y => -s * y)))
 
 /-! ### 2. Elementary `L²` Minkowski, discrete Minkowski, and uniform centered 4th-moment helpers -/
 
@@ -1509,7 +1512,7 @@ theorem exists_pointSource_deficit_recursion
     have h0 : cgfImbalance μ ν s (halfCeil z).1 (halfCeil z).2 = 0 := by
       simpa only [cgfImbalance, realImbalance, s, cutTilt] using hs_imbal
     rw [h0, abs_zero, zero_mul]
-  obtain ⟨hvar_d, hexit4_int_raw, hexit4_d⟩ := hstat_in hs_eff (halfCeil z).1 (halfCeil z).2 hΔ_le
+  obtain ⟨_, hvar_d, hexit4_int_raw, hexit4_d⟩ := hstat_in hs_eff (halfCeil z).1 (halfCeil z).2 hΔ_le
   have hLd_pos : 0 < ((halfCeil z).1 : ℝ) + ((halfCeil z).2 : ℝ) := add_pos hd1_rpos hd2_rpos
   have hvar_L : D.coupledHeightVariance s (-s) (halfCeil z).1 (halfCeil z).2 ≤ C_stat * L ^ (2 / 3 : ℝ) :=
     hvar_d.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hLd_pos.le hd_sum_hi (by norm_num))

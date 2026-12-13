@@ -17,13 +17,13 @@ interior tilt `s ∈ 𝒥`:
 2. Proves `measurePreserving_cutUniformEnv`: `cutUniformEnv z₀` preserves `uniformInputMeasure`, so
    the cut stationary field `cutHeight D s z₀` and quenched path measure `cutPathMeasure D hD s z₀`
    have the exact joint law of `(H^{(s,-s)}, Q^{(s,-s)})`.
-3. Proves `pointSource_cut_inequality` (`bf:eq:cut`): on the full event of admissible point-source
-   rewards, for every `d ∈ ℕ × ℕ`,
+3. Proves `pointSource_cut_inequality_pointwise` and `ae_pointSource_cut_inequality` (`bf:eq:cut`):
+   on the full event of admissible point-source rewards, for every `d ∈ ℕ × ℕ`,
    `H□_{c+d} ≥ Ĥ^{(s,-s)}_d + 𝔼_{Q̂^{(s,-s)}_d}[H□_{c+(τ_X,τ_Y)} - Ĥ^{(s,-s)}_{τ_X,τ_Y}]`.
-4. Proves `indepFun_cutPathMeasure_cutLineHeights` (`eq:family`): by disjoint coordinate subsets of
-   `InputSite`, the entire random quenched path measure `Q̂^{(s,-s)}_d` (and in fact the entire cut
-   environment `cutUniformEnv z₀`) is jointly independent of the entire family of point-source
-   heights `{H□_{o+w} : w.1 = z₀.1 ∨ w.2 = z₀.2}` along both cut lines through `c`.
+4. Proves `indepFun_cutPathMeasure_cutLinePointSourceHeights` (`eq:family`): by disjoint coordinate
+   subsets of `InputSite`, the entire random quenched path measure `Q̂^{(s,-s)}_d` (and in fact the
+   entire cut environment `cutUniformEnv z₀`) is jointly independent of the entire family of
+   point-source heights `{H□_{o+w} : w.1 = z₀.1 ∨ w.2 = z₀.2}` along both cut lines through `c`.
 -/
 
 public section

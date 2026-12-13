@@ -444,7 +444,7 @@ theorem pointSource_positive_part_bound
   have hΔ_le : |cgfImbalance μ ν s z.1 z.2| ≤ 0 * ((z.1 : ℝ) + (z.2 : ℝ)) ^ (2 / 3 : ℝ) := by
     rw [hΔ_zero, abs_zero, zero_mul]
   have hvar_bd : D.coupledHeightVariance s (-s) z.1 z.2 ≤ C_stat * ((z.1 : ℝ) + (z.2 : ℝ)) ^ (2 / 3 : ℝ) :=
-    (hstat_in hs_J₀ z.1 z.2 hΔ_le).1
+    (hstat_in hs_J₀ z.1 z.2 hΔ_le).2.1
   -- Domination `H□_{o+z} ≤ H^{(s,-s)}_{o+z} - H^{(s,-s)}_o` a.s.
   let U : (InputSite → ℝ) → ℝ := fun ω =>
     D.coupledHeight s (-s) ω (1 + z.1) (1 + z.2) - D.coupledHeight s (-s) ω 1 1

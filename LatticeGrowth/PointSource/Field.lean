@@ -271,6 +271,32 @@ theorem measurable_rewardA (hD : D.MonotoneOnGaps) : Measurable D.rewardA :=
 theorem measurable_rewardB (hD : D.MonotoneOnGaps) : Measurable D.rewardB :=
   measurable_ereal_toReal.comp (D.measurable_rewardB_ereal hD)
 
+/-- Under `(M)`, `BoundaryIntegrable` is equivalent to almost-sure finiteness of both extended
+infima together with `𝔼[𝔞_U^2 + 𝔟_U^2] < ∞` (`BI`, `bf:eq:rewards`). -/
+theorem boundaryIntegrable_iff_integrable_sq_add (hD : D.MonotoneOnGaps) :
+    D.BoundaryIntegrable ↔
+      (∀ᵐ u ∂𝒰, D.rewardA_ereal u ≠ ⊥ ∧ D.rewardA_ereal u ≠ ⊤) ∧
+      (∀ᵐ u ∂𝒰, D.rewardB_ereal u ≠ ⊥ ∧ D.rewardB_ereal u ≠ ⊤) ∧
+      Integrable (fun u => (D.rewardA u) ^ 2 + (D.rewardB u) ^ 2) 𝒰 := by
+  constructor
+  · intro hBI
+    exact ⟨hBI.ae_finite_a, hBI.ae_finite_b,
+      hBI.memLp_a.integrable_sq.add hBI.memLp_b.integrable_sq⟩
+  · rintro ⟨hfa, hfb, hint⟩
+    have ha_sq : Integrable (fun u => (D.rewardA u) ^ 2) 𝒰 :=
+      hint.mono' ((D.measurable_rewardA hD).pow_const 2).aestronglyMeasurable
+        (ae_of_all _ fun u => by
+          rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+          linarith [sq_nonneg (D.rewardB u)])
+    have hb_sq : Integrable (fun u => (D.rewardB u) ^ 2) 𝒰 :=
+      hint.mono' ((D.measurable_rewardB hD).pow_const 2).aestronglyMeasurable
+        (ae_of_all _ fun u => by
+          rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+          linarith [sq_nonneg (D.rewardA u)])
+    exact ⟨hfa, hfb,
+      (memLp_two_iff_integrable_sq (D.measurable_rewardA hD).aestronglyMeasurable).mpr ha_sq,
+      (memLp_two_iff_integrable_sq (D.measurable_rewardB hD).aestronglyMeasurable).mpr hb_sq⟩
+
 /-! ### 2. Point-source environment and height field (`def:point-source`) -/
 
 /-- Shifted input array for the point-source field `H□` based at `o = (1, 1)` (`def:point-source`).
@@ -338,6 +364,104 @@ theorem pointSourceHeight_first_col (ω : InputSite → ℝ) (z₂ : ℕ) :
   simpa [pointSourceHeight, pointSourceInput] using
     D.inputHeight_left z₂ (D.pointSourceInput ω)
 
+/-- First-row sum formula in absolute coordinates: `H□_{m, 1} = ∑_{i=2}^m 𝔞_{U_{i,1}}` for `m ≥ 1`
+(`def:point-source`). -/
+theorem pointSourceAbsHeight_first_row (ω : InputSite → ℝ) {m : ℕ} (hm : 1 ≤ m) :
+    D.pointSourceAbsHeight ω m 1 = ∑ i ∈ Finset.Icc 2 m, D.rewardA (ω (.bulk (i - 1) 0)) := by
+  obtain ⟨z₁, rfl⟩ : ∃ z₁, m = 1 + z₁ := ⟨m - 1, by omega⟩
+  rw [show D.pointSourceAbsHeight ω (1 + z₁) 1 = D.pointSourceHeight ω z₁ 0 from
+    D.pointSourceAbsHeight_shift ω z₁ 0, pointSourceHeight_first_row]
+  refine Finset.sum_nbij' (fun i => i + 2) (fun i => i - 2) ?_ ?_ ?_ ?_ ?_
+  · intro i hi
+    simp only [Finset.mem_range] at hi
+    simp only [Finset.mem_Icc]
+    omega
+  · intro i hi
+    simp only [Finset.mem_Icc] at hi
+    simp only [Finset.mem_range]
+    omega
+  · intro i _; omega
+  · intro i hi
+    simp only [Finset.mem_Icc] at hi
+    omega
+  · intro i _
+    rfl
+
+/-- First-column sum formula in absolute coordinates: `H□_{1, n} = ∑_{j=2}^n 𝔟_{U_{1,j}}` for `n ≥ 1`
+(`def:point-source`). -/
+theorem pointSourceAbsHeight_first_col (ω : InputSite → ℝ) {n : ℕ} (hn : 1 ≤ n) :
+    D.pointSourceAbsHeight ω 1 n = ∑ j ∈ Finset.Icc 2 n, D.rewardB (ω (.bulk 0 (j - 1))) := by
+  obtain ⟨z₂, rfl⟩ : ∃ z₂, n = 1 + z₂ := ⟨n - 1, by omega⟩
+  rw [show D.pointSourceAbsHeight ω 1 (1 + z₂) = D.pointSourceHeight ω 0 z₂ from
+    D.pointSourceAbsHeight_shift ω 0 z₂, pointSourceHeight_first_col]
+  refine Finset.sum_nbij' (fun j => j + 2) (fun j => j - 2) ?_ ?_ ?_ ?_ ?_
+  · intro j hj
+    simp only [Finset.mem_range] at hj
+    simp only [Finset.mem_Icc]
+    omega
+  · intro j hj
+    simp only [Finset.mem_Icc] at hj
+    simp only [Finset.mem_range]
+    omega
+  · intro j _; omega
+  · intro j hj
+    simp only [Finset.mem_Icc] at hj
+    omega
+  · intro j _
+    rfl
+
+/-- Uniqueness of `pointSourceHeight` on displacement coordinates via `height_unique`
+(`def:point-source`). -/
+theorem pointSourceHeight_unique (ω : InputSite → ℝ) (F : ℕ → ℕ → ℝ)
+    (h0 : F 0 0 = 0)
+    (hb : ∀ z₁, F (z₁ + 1) 0 = F z₁ 0 + D.rewardA (ω (.bulk (z₁ + 1) 0)))
+    (hl : ∀ z₂, F 0 (z₂ + 1) = F 0 z₂ + D.rewardB (ω (.bulk 0 (z₂ + 1))))
+    (hc : ∀ z₁ z₂, F (z₁ + 1) (z₂ + 1) =
+      F z₁ (z₂ + 1) + D.theta (ω (.bulk (z₁ + 1) (z₂ + 1))) (F (z₁ + 1) z₂ - F z₁ (z₂ + 1))) :
+    ∀ z₁ z₂, F z₁ z₂ = D.pointSourceHeight ω z₁ z₂ := fun z₁ z₂ =>
+  congrFun (congrFun (height_unique (fun i => D.pointSourceInput ω (.bottom i))
+    (fun j => D.pointSourceInput ω (.left j))
+    (fun i j => D.theta (D.pointSourceInput ω (.bulk i j))) F h0 hb hl hc) z₁) z₂
+
+/-- Uniqueness of `pointSourceAbsHeight` in absolute coordinates `m, n ≥ 1` (`def:point-source`):
+any field satisfying `F 1 1 = 0`, the first-row and first-column reward increments starting at
+index `2`, and the bulk recursion for `m, n ≥ 2` agrees with `D.pointSourceAbsHeight ω` on
+`ℤ_{>0}^2`. -/
+theorem pointSourceAbsHeight_unique (ω : InputSite → ℝ) (F : ℕ → ℕ → ℝ)
+    (h11 : F 1 1 = 0)
+    (hrow : ∀ m, 2 ≤ m → F m 1 = F (m - 1) 1 + D.rewardA (ω (.bulk (m - 1) 0)))
+    (hcol : ∀ n, 2 ≤ n → F 1 n = F 1 (n - 1) + D.rewardB (ω (.bulk 0 (n - 1))))
+    (hbulk : ∀ m n, 2 ≤ m → 2 ≤ n →
+      F m n = F (m - 1) n + D.theta (ω (.bulk (m - 1) (n - 1))) (F m (n - 1) - F (m - 1) n)) :
+    ∀ m n, 1 ≤ m → 1 ≤ n → F m n = D.pointSourceAbsHeight ω m n := by
+  have hshift := D.pointSourceHeight_unique ω (fun z₁ z₂ => F (1 + z₁) (1 + z₂)) h11
+    (fun z₁ => by
+      have h := hrow (z₁ + 2) (by omega)
+      have ha : 1 + (z₁ + 1) = z₁ + 2 := by omega
+      have hb : 1 + z₁ = z₁ + 2 - 1 := by omega
+      have hc : z₁ + 1 = z₁ + 2 - 1 := by omega
+      rwa [ha, hb, hc])
+    (fun z₂ => by
+      have h := hcol (z₂ + 2) (by omega)
+      have ha : 1 + (z₂ + 1) = z₂ + 2 := by omega
+      have hb : 1 + z₂ = z₂ + 2 - 1 := by omega
+      have hc : z₂ + 1 = z₂ + 2 - 1 := by omega
+      rwa [ha, hb, hc])
+    (fun z₁ z₂ => by
+      have h := hbulk (z₁ + 2) (z₂ + 2) (by omega) (by omega)
+      have ha1 : 1 + (z₁ + 1) = z₁ + 2 := by omega
+      have ha2 : 1 + (z₂ + 1) = z₂ + 2 := by omega
+      have hb1 : 1 + z₁ = z₁ + 2 - 1 := by omega
+      have hb2 : 1 + z₂ = z₂ + 2 - 1 := by omega
+      have hc1 : z₁ + 1 = z₁ + 2 - 1 := by omega
+      have hc2 : z₂ + 1 = z₂ + 2 - 1 := by omega
+      rwa [ha1, ha2, hb1, hb2, hc1, hc2])
+  intro m n hm hn
+  obtain ⟨z₁, rfl⟩ : ∃ z₁, m = 1 + z₁ := ⟨m - 1, by omega⟩
+  obtain ⟨z₂, rfl⟩ : ∃ z₂, n = 1 + z₂ := ⟨n - 1, by omega⟩
+  rw [pointSourceAbsHeight_shift]
+  exact hshift z₁ z₂
+
 /-- Bulk recursion in absolute coordinates for `m, n ≥ 2` (`eq:point-source-recursion`):
 `H□_{m,n} = H□_{m-1,n} + θ_{U_{m,n}}(H□_{m,n-1} - H□_{m-1,n})`. -/
 theorem pointSourceAbsHeight_recursion (ω : InputSite → ℝ) {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) :
@@ -370,6 +494,26 @@ theorem pointSourceHeight_congr_bulk {ω η : InputSite → ℝ}
     | left j => simp only [pointSourceInput, h 0 (j + 1) (by simp)]
     | bulk i j => simp only [pointSourceInput, h (i + 1) (j + 1) (by simp)]
   simp only [pointSourceHeight, heq]
+
+/-- `pointSourceAbsHeight` does not depend on `ω (.bulk 0 0)` (`U_{1,1}`), nor on `.bottom _` or
+`.left _` (`def:point-source`). -/
+theorem pointSourceAbsHeight_congr_bulk {ω η : InputSite → ℝ}
+    (h : ∀ i j, ¬ (i = 0 ∧ j = 0) → ω (.bulk i j) = η (.bulk i j)) (m n : ℕ) :
+    D.pointSourceAbsHeight ω m n = D.pointSourceAbsHeight η m n := by
+  unfold pointSourceAbsHeight
+  split_ifs
+  · exact D.pointSourceHeight_congr_bulk h (m - 1) (n - 1)
+  · rfl
+
+/-- `pointSourceHeightEReal` does not depend on `ω (.bulk 0 0)` (`U_{1,1}`), nor on `.bottom _` or
+`.left _` (`def:point-source`). -/
+theorem pointSourceHeightEReal_congr_bulk {ω η : InputSite → ℝ}
+    (h : ∀ i j, ¬ (i = 0 ∧ j = 0) → ω (.bulk i j) = η (.bulk i j)) (m n : ℕ) :
+    D.pointSourceHeightEReal ω m n = D.pointSourceHeightEReal η m n := by
+  unfold pointSourceHeightEReal
+  split_ifs
+  · exact congrArg ((↑) : ℝ → EReal) (D.pointSourceHeight_congr_bulk h (m - 1) (n - 1))
+  · rfl
 
 theorem measurable_pointSourceInput (hD : D.MonotoneOnGaps) : Measurable D.pointSourceInput := by
   apply Measurable.of_eval

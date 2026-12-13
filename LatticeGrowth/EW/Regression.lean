@@ -2,6 +2,7 @@ module
 
 public import LatticeGrowth.Analysis.LaplaceUniqueness
 public import LatticeGrowth.EW.AffineRegression
+public import LatticeGrowth.KPZ.TiltSeparation
 public import Mathlib.Probability.Moments.MGFAnalytic
 import Mathlib.Analysis.Analytic.Order
 import Mathlib.Analysis.Calculus.MeanValue
@@ -153,6 +154,35 @@ private theorem analyticAt_centeredCGF {η : Measure ℝ}
 private theorem centeredCGF_zero {η : Measure ℝ} [IsProbabilityMeasure η] :
     centeredCGF η 0 = 0 := by
   simp [centeredCGF, cgf_zero]
+
+/-- On the exponential-moment domain, `centeredCGF η t` equals the CGF `log 𝔼[e^{t (Z - 𝔼[Z])}]`
+of the centered random variable `Z - 𝔼[Z]` (`sec:EW`). -/
+theorem centeredCGF_eq_cgf_sub_mean {η : Measure ℝ} [IsProbabilityMeasure η] {t : ℝ}
+    (ht : t ∈ integrableExpSet id η) :
+    centeredCGF η t = cgf (fun x : ℝ => x - ∫ z, z ∂η) η t := by
+  unfold centeredCGF cgf mgf
+  have hmgf_pos : 0 < ∫ x, Real.exp (t * x) ∂η := mgf_pos ht
+  have hexp_eq : (fun x : ℝ => Real.exp (t * (x - ∫ z, z ∂η))) =
+      fun x => Real.exp (-(t * ∫ z, z ∂η)) * Real.exp (t * x) := by
+    funext x
+    rw [← Real.exp_add]
+    congr 1; ring
+  rw [hexp_eq, integral_const_mul,
+    Real.log_mul (Real.exp_pos _).ne' hmgf_pos.ne', Real.log_exp]
+  simp only [id_eq]
+  ring
+
+/-- At order `k = 3`, `cumulantCoeff 3 μ ν` coincides with `nonlinearityCoeff μ ν` (`Ck_def`,
+`eq:nonlinearity-coefficient`). -/
+theorem cumulantCoeff_three_eq_nonlinearityCoeff {μ ν : Measure ℝ}
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hdom : (0 : ℝ) ∈ interior (integrableExpSet id μ ∩ integrableExpSet id ν)) :
+    cumulantCoeff 3 μ ν = nonlinearityCoeff μ ν := by
+  have h0μ : (0 : ℝ) ∈ interior (integrableExpSet id μ) := interior_mono Set.inter_subset_left hdom
+  have h0ν : (0 : ℝ) ∈ interior (integrableExpSet id ν) := interior_mono Set.inter_subset_right hdom
+  unfold cumulantCoeff nonlinearityCoeff
+  rw [iteratedDeriv_three_cgf_zero h0μ, iteratedDeriv_three_cgf_zero h0ν]
+  norm_num
 
 private theorem deriv_centeredCGF_eq {η : Measure ℝ} {t : ℝ}
     (ht : t ∈ interior (integrableExpSet id η)) :

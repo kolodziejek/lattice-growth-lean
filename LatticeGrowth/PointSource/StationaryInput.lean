@@ -1,6 +1,7 @@
 module
 
 public import LatticeGrowth.PointSource.VerticalExit
+public import LatticeGrowth.Stationary.Moments
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -28,6 +29,22 @@ namespace LatticeGrowth.ConditionalUpdate
 
 variable {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 variable (D : ConditionalUpdate μ ν)
+
+/-- Square integrability of the opposite-tilted common-uniform stationary height at any interior
+tilt `s ∈ 𝒥` (`bf:lem:stationary-input`). -/
+theorem memLp_coupledHeight_oppositeTilt {s : ℝ} (hs : s ∈ stationaryTiltDomain μ ν) (m n : ℕ) :
+    MemLp (fun ω => D.coupledHeight s (-s) ω m n) 2 uniformInputMeasure := by
+  obtain ⟨hsμ, hsν⟩ := mem_interior_integrableExpSet_of_mem_stationaryTiltDomain hs
+  have hμ_exp : Integrable (fun x => Real.exp (s * x)) μ :=
+    interior_subset (s := integrableExpSet id μ) hsμ
+  have hν_exp : Integrable (fun y => Real.exp (-s * y)) ν :=
+    interior_subset (s := integrableExpSet id ν) hsν
+  have : IsProbabilityMeasure (μ.tilted (fun x => s * x)) := isProbabilityMeasure_tilted hμ_exp
+  have : IsProbabilityMeasure (ν.tilted (fun y => -s * y)) := isProbabilityMeasure_tilted hν_exp
+  have hcov := (D.oppositeTilt s hμ_exp hν_exp).height_covariance
+    (memLp_tilted_mul hsμ 2) (memLp_tilted_mul hsν 2) m n
+  exact hcov.1.comp_measurePreserving (measurePreserving_boundaryQuantileEnvironment
+    (μ.tilted (fun x => s * x)) (ν.tilted (fun y => -s * y)))
 
 omit [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] in
 /-- Any nonempty compact subset `J₁` of the open convex set `stationaryTiltDomain μ ν` is contained
@@ -82,6 +99,7 @@ theorem exists_uniform_stationary_input_of_Icc
       ∀ {s : ℝ}, s ∈ Icc s_lo s_hi →
       ∀ (m n : ℕ),
         |cgfImbalance μ ν s m n| ≤ A * ((m : ℝ) + (n : ℝ)) ^ (2 / 3 : ℝ) →
+        MemLp (fun ω => D.coupledHeight s (-s) ω m n) 2 uniformInputMeasure ∧
         D.coupledHeightVariance s (-s) m n ≤ C * ((m : ℝ) + (n : ℝ)) ^ (2 / 3 : ℝ) ∧
         Integrable
           (fun ω => ∫ p, (((p.exit.1 : ℝ) + (p.exit.2 : ℝ)) ^ 4)
@@ -138,7 +156,7 @@ theorem exists_uniform_stationary_input_of_Icc
         C_out * ((m : ℝ) + (n : ℝ)) ^ (8 / 3 : ℝ) :=
       mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
     linarith
-  refine ⟨?_, hint_xy, hbd_xy⟩
+  refine ⟨D.memLp_coupledHeight_oppositeTilt (hJ (hsub_base hs)) m n, ?_, hint_xy, hbd_xy⟩
   -- Variance upper bound via horizontal exit mean and `exists_uniform_tilted_variance_exit_lengths`.
   by_cases hmn0 : m + n = 0
   · have hm0 : m = 0 := Nat.eq_zero_of_add_eq_zero_right hmn0
@@ -294,6 +312,7 @@ theorem exists_uniform_stationary_input
       ∀ {s : ℝ}, s ∈ J₁ →
       ∀ (m n : ℕ),
         |cgfImbalance μ ν s m n| ≤ A * ((m : ℝ) + (n : ℝ)) ^ (2 / 3 : ℝ) →
+        MemLp (fun ω => D.coupledHeight s (-s) ω m n) 2 uniformInputMeasure ∧
         D.coupledHeightVariance s (-s) m n ≤ C * ((m : ℝ) + (n : ℝ)) ^ (2 / 3 : ℝ) ∧
         Integrable
           (fun ω => ∫ p, (((p.exit.1 : ℝ) + (p.exit.2 : ℝ)) ^ 4)
