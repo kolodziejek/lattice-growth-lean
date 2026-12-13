@@ -5,8 +5,10 @@ public import LatticeGrowth.Analysis.CubicMGF
 public import LatticeGrowth.Analysis.ExitCGFExpansion
 public import LatticeGrowth.Analysis.ExitExtraction
 public import LatticeGrowth.Analysis.GapSlopeLimits
+public import LatticeGrowth.Analysis.LaplaceUniqueness
 public import LatticeGrowth.Analysis.PolymerConvexity
 public import LatticeGrowth.EW.Characteristic
+public import LatticeGrowth.EW.Regression
 public import LatticeGrowth.KPZ.ExactExit
 public import LatticeGrowth.KPZ.Localization
 public import LatticeGrowth.KPZ.MixedBoundary
