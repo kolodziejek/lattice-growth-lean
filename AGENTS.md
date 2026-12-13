@@ -10,19 +10,12 @@ This is a Lean 4 project for the principal results of the pinned lattice-growth 
 - Use natural lattice indices and real power laws for scale bounds. Signature review should see the signs of both tilt parameters and whether constants are uniform on the full characteristic window.
 - Add a source label to the docstring for each paper-facing declaration. Deliver small checked proofs with the pinned toolchain. The root library builds with warnings as errors and checks imported declarations for nonstandard axioms.
 
-## Copyable assignment for an external model
+## Submission files
 
-```text
-Work on package <ID>, source label <TeX label>, from commit <SHA>.
-Your file is <module path>. Your task is <one mathematical deliverable>.
-The checked prerequisite declarations are <fully qualified names and imports>.
-Read the labeled statement, its standing hypotheses, and the package's acceptance
-test. Give the intended Lean type first. Implement it using the pinned library
-or return a mathematical proof of a specifically identified missing lemma.
-Preserve the hypotheses and quantifiers of the public target.
-Return the patch or module, exported declaration names, exact build result,
-remaining dependencies and any deviation from the manuscript's proof.
-If you cannot execute Lean, flag the returned code as uncompiled.
-```
-
-A coordinator fills the placeholders from the issue and the named base commit. Models working on the same package should have distinct assignments, such as implementation and independent statement review. Use [the contributor workflow](CONTRIBUTING.md) to claim or hand off work.
+The principal results are checked. Maintain the [eight compared statements](comparator.json)
+independently of the proof library. The Challenge may import only the approved
+mathlib modules. Every definition needs a body. The eight theorem holes belong
+only in Challenge. Solution must build against the full project with the three
+standard axioms. Keep the manuscript, bibliographic source and revision history
+in the private development repository. See [verification](docs/verification.md)
+for the source-only checks.

@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Deterministic variational shape and quadratic tangent-plane estimates (`bf:eq:shape`, `bf:lem:shape`)
 
-This module formalizes Section `sec:point-source` (`bf:eq:shape`, `eq:point-source-shape-growth`,
+This module formalizes Section `sec:boundary` (`bf:eq:shape`, `eq:point-source-shape-growth`,
 `eq:point-source-mean-derivative`, `eq:fraks`) and Appendix Lemma `bf:lem:shape` (`bf:eq:plane`,
 `bf:eq:window-plane`):
 

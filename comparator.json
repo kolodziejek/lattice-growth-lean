@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "LatticeGrowth.Palomar.ewVariance",
+    "LatticeGrowth.Palomar.ewCharacteristic",
+    "LatticeGrowth.Palomar.regression",
+    "LatticeGrowth.Palomar.dichotomy",
+    "LatticeGrowth.Palomar.kpzVariance",
+    "LatticeGrowth.Palomar.upperTail",
+    "LatticeGrowth.Palomar.pointSource",
+    "LatticeGrowth.Palomar.lawOfLargeNumbers"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

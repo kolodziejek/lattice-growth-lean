@@ -1,0 +1,219 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "KPZ and Edwards–Wilkinson fluctuation bounds for lattice growth"
+  description: >-
+    A local rule for growing a random height field on the square lattice
+    resamples two independent increments conditional on their difference.
+    Which features of this rule determine the scale of fluctuations?
+    Under affine regression with finite second moments, a binomial formula gives
+    stationary variance of order N^(1/2) along the characteristic direction for
+    nondegenerate increments. Under approximate polymer convexity and local
+    exponential moments the
+    variance in the characteristic window has order N^(2/3). With the same
+    moment assumptions, exact polymer convexity gives matching upper-tail
+    bounds with exponent 3/2. For growth from a single source, a mean-square bound around
+    the deterministic shape yields a law of large numbers along
+    characteristic rays. The development also characterizes affine
+    regression by cumulants and classifies the convex rules with
+    vanishing nonlinearity.
+  authors: ["Bartosz Kołodziejek"]
+  responsible_maintainers: ["Bartosz Kołodziejek"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.PR"]
+  msc2020: ["60K35", "60F10", "60F15", "60F25"]
+
+sources:
+  - title: "KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models"
+    authors: ["Bartosz Kołodziejek", "Evan Sorensen", "Xiaolin Zeng"]
+    type: "paper"
+    relationship: "formalizes"
+    id: "sha256:389e07fc2bc42ede90a105c6fc6a4fd79d3100ce44624341962987868f93648f"
+    location: >-
+      Private working manuscript of 11 December 2026, snapshot manuscript-v4-b.
+      The identifier hashes the TeX source. The alignment below uses its labels.
+    license: "unknown"
+    note: >-
+      The draft supplied the statements and proof strategies. Kołodziejek
+      directed the formalization. The other names above credit the paper.
+      The software license grants no rights to the manuscript or bibliography.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The development proves the four fluctuation results selected in the
+    introduction, the point-source law of large numbers, the regression
+    and nonlinearity characterizations, and supporting results. It omits
+    the catalogue of examples, additional path-limit and comparison
+    corollaries, and conjectures. No limiting KPZ distribution or
+    matching point-source variance lower bound is claimed. The counts
+    below concern the proved library and Solution. Challenge contains
+    eight deliberate theorem holes for independent comparison. Every
+    definition in that file has a specified value.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "other"
+      models: ["GPT-6 Astra Pro", "Opus 5.5"]
+      tool_setup: >-
+        The maintainer supplied design advice on conditional quantiles
+        and a draft Lean interface before implementation.
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Coordinated agents used Lean, Lake, mathlib and Git to develop the
+        library, test public theorem statements and integrate contributions.
+      prompting_notes: >-
+        Work from the pinned TeX labels. Keep the chosen conditional kernel
+        explicit and check the probability laws and quantifiers in each statement.
+    - method: "agent"
+      models: ["Carbon 4"]
+      framework: "Carbon 4 with delegated agents"
+      tool_setup: >-
+        Parallel proof development and integration using Lean, Lake, mathlib,
+        importing test clients and kernel replay.
+      prompting_notes: >-
+        Prove the stationary KPZ and point-source estimates and structural
+        classifications while preserving moment assumptions, signs and
+        uniformity of constants.
+  spend_usd: "not tracked"
+  notes: >-
+    Bartosz Kołodziejek selected the manuscript and scope, directed the work
+    and supervised integration. AI agents generated substantial parts of
+    the Lean code, including proof strategies and revisions after checking.
+    The formalization is developed in this repository. The Solution module
+    connects the independent statements to the local library.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["OpenAI Codex agents"]
+  notes: >-
+    Agents compared public types and definitions with the draft and
+    checked importing clients, the library's transitive axiom dependencies
+    and Lean kernel replay. This records automated review under human
+    supervision. No independent human review is claimed.
+
+fidelity:
+  divergences: >-
+    The library fixes one supported version of the conditional law even at
+    exceptional attainable gaps. Its lower quantile defines the update and
+    all pointwise curvature assumptions. The proofs use canonical product
+    spaces. Some bounds cover additional endpoints or compact sets, as
+    specified below. The vertical exit estimate uses direct tilted comparison.
+    The Gaussian and gamma arguments prove the characterization cases needed
+    here by characteristic and Laplace transforms. These are changes to the
+    proof route. No external characterization is assumed as an axiom.
+    The development builds directly on mathlib. No earlier formalization
+    of this manuscript is known to the project.
+
+alignment:
+  namespace: "LatticeGrowth"
+  notation: >-
+    Take independent real increments X and Y with nondegenerate laws μ and ν.
+    The gap is X−Y. The stationary height H starts at zero with independent
+    boundary increments of these laws. Each interior update adds to the
+    western height a conditional quantile of X at the southern height minus
+    the western height, using a fresh independent uniform level. Write
+    a = Var(X), b = Var(Y) when finite, and K for a log moment-generating
+    function. The stationary characteristic window consists of integers
+    m,n ≥ 0 with c₀N ≤ max(m,n) ≤ C₀N and |ma−nb| ≤ A N^(2/3). Fix
+    0 < c₀ ≤ C₀ and A ≥ 0 before choosing constants uniform in the window.
+  statements:
+    - source: "prop:EW-variance"
+      lean: "LatticeGrowth.ConditionalUpdate.heightVariance_eq_binomial"
+      module: "LatticeGrowth.EW.Variance"
+      status: "proved"
+      note: >-
+        Assume finite second moments and affine regression of X on X−Y.
+        For m,n ≥ 0 the variance of H(m,n) equals (a+b) E|B−n|, where B
+        is binomial with m+n trials and success probability a/(a+b).
+        Lean writes a+b as the gap variance. The identity includes both
+        axes and the origin and uses no curvature assumption. This exact
+        formula also holds with degenerate laws. When a and b are both
+        zero, Lean uses zero for the ratio and the prefactor is zero.
+    - source: "cor:EW-characteristic"
+      lean: "LatticeGrowth.ConditionalUpdate.heightVariance_characteristic"
+      module: "LatticeGrowth.EW.Characteristic"
+      status: "proved"
+      note: >-
+        Under the same assumptions, with L=m+n ≥ 1, the absolute error in
+        approximating the variance by √(2abL/π) is at most
+        C(1+(ma−nb)²)/√L. The constant works for every supported update.
+        Lean includes the axes in addition to the paper's positive endpoints.
+    - source: "thm:variance"
+      lean: "LatticeGrowth.ConditionalUpdate.characteristic_variance_matching"
+      module: "LatticeGrowth.KPZ.VarianceLower"
+      status: "proved"
+      note: >-
+        Under approximate polymer convexity (APC) and exponential moments
+        near zero for both laws, c N^(2/3) ≤ Var(H(m,n)) ≤ C N^(2/3)
+        throughout the stationary window for all sufficiently large real N.
+        The constants are positive and fixed before N and the endpoint.
+    - source: "thm:tails"
+      lean: "LatticeGrowth.ConditionalUpdate.characteristic_upper_tail_moderate_deviations"
+      module: "LatticeGrowth.KPZ.ModerateDeviations"
+      status: "proved"
+      note: >-
+        Under exact polymer convexity (PC) and exponential moments near
+        zero for both laws, the probability of H(m,n)−E H(m,n) ≥ t N^(1/3)
+        lies between c exp(−C t^(3/2)) and C exp(−c t^(3/2)) throughout
+        that window for real N ≥ 1 and 1 ≤ t ≤ c N^(2/3). Both inequalities
+        concern the same upper-tail event, including equality at the threshold.
+    - source: "bf:thm:main"
+      lean: "LatticeGrowth.ConditionalUpdate.pointSource_shape_bound"
+      module: "LatticeGrowth.PointSource.ShapeBound"
+      status: "proved"
+      note: >-
+        Start at (1,1) with height zero. Assume PC and almost sure finiteness
+        and square integrability of both boundary reward infima (BI). Let J
+        be the nonempty interior of the set of s for which Kμ(s) and Kν(−s)
+        are finite. It need not contain zero. Set χ(s)=Kν″(−s)/Kμ″(s) and
+        f(z)=inf over s in J of z₁Kμ′(s)+z₂Kν′(−s). For a fixed compact
+        subset J₀ of J and positive integer displacement z with z₁/z₂ in
+        χ(J₀), both the mean-square error of the height at (1,1)+z about f(z)
+        and its variance are at most C L^(2/3) for all sufficiently large
+        L=z₁+z₂. Lean allows arbitrary compact J₀, including the paper's
+        nontrivial compact intervals.
+    - source: "bf:cor:lln"
+      lean: "LatticeGrowth.ConditionalUpdate.pointSource_law_of_large_numbers"
+      module: "LatticeGrowth.PointSource.LawOfLargeNumbers"
+      status: "proved"
+      note: >-
+        With the same point-source assumptions, fix x,y>0 and λ in J
+        satisfying x/y=χ(λ). Along natural N the height at the absolute
+        coordinates (⌊Nx⌋,⌊Ny⌋) divided by N converges in L² and almost
+        surely to f(x,y)=xKμ′(λ)+yKν′(−λ). Both coordinates are eventually
+        positive. The real-valued sequence uses zero for exterior axes,
+        while the extended field there takes the manuscript's value −∞.
+    - source: "prop:EW-affine-regression"
+      lean: "LatticeGrowth.affineRegression_cumulant_characterization"
+      module: "LatticeGrowth.EW.Regression"
+      status: "proved"
+      note: >-
+        With exponential moments near zero, affine conditional mean of X
+        given X−Y is equivalent to proportional centered cumulant-generating
+        functions of −Y and X near zero, with ratio b/a. Equivalently,
+        κₖ(μ)/a + (−1)^(k+1) κₖ(ν)/b vanishes for every k ≥ 3.
+        A single third-order equality does not suffice in general.
+    - source: "prop:cumulant-dichotomy"
+      lean: "LatticeGrowth.ConditionalUpdate.cumulant_dichotomy"
+      module: "LatticeGrowth.Stationary.AffineClassification"
+      status: "proved"
+      note: >-
+        Assume finite third absolute moments. For convex continuous quantile
+        slices on an interval of attainable gaps (C), the third-order
+        combination κ₃(μ)/a + κ₃(ν)/b is nonnegative. It vanishes exactly
+        when every slice is affine, equivalently when the laws are both
+        Gaussian or are translated gamma laws of opposite signs with common
+        scale, allowing simultaneous reflection. Lean parametrizes gamma
+        laws by rate, the reciprocal of scale. Under APC the combination
+        is strictly positive. This result needs no exponential moment
+        assumption.

@@ -1,45 +1,108 @@
 # Principal results and proof contracts
 
-The table in the manuscript introduction selects four fluctuation results. The law of large numbers is its stated point-source consequence. Use the TeX labels below to find each quantifier, sign convention and proof in the pinned source. All principal results in the release scope are checked in Lean: the stationary field laws, tilted comparisons, moment identities, Rains–EJS identity and boundary-decoupling characterization; the Edwards–Wilkinson variance formula (`prop:EW-variance`), sharp characteristic estimate (`cor:EW-characteristic`), and affine-regression cumulant characterization (`prop:EW-affine-regression`); the complete nonlinearity dichotomy (`prop:cumulant-dichotomy`, including the Gaussian and shifted/reflected common-scale gamma classification under finite third absolute moments); the stationary KPZ upper-tail moderate deviations (`thm:tails`) and matching characteristic-window variance (`thm:variance`); and the point-source construction, stationary domination, compact-uniform stationary inputs, shape theory, fourth-moment weighted walk bound, northeast cut coupling, deficit recursion, point-source fluctuation bound (`bf:thm:main`), and $L^2$/almost-sure law of large numbers (`bf:cor:lln`).
+The four fluctuation results in the [manuscript](../formalization.yaml) and the point-source law of large numbers are checked in Lean. The links below lead to the declarations in `LatticeGrowth.ConditionalUpdate`. The [foundations guide](foundations.md) describes the model and the [proof index](work-packages.md) identifies the supporting modules.
+
+| Result | Manuscript label | Lean declaration |
+| --- | --- | --- |
+| Edwards–Wilkinson variance | `prop:EW-variance`, `cor:EW-characteristic` | [`heightVariance_eq_binomial`](../LatticeGrowth/EW/Variance.lean), [`heightVariance_characteristic`](../LatticeGrowth/EW/Characteristic.lean) |
+| Stationary upper-tail moderate deviations | `thm:tails` | [`characteristic_upper_tail_moderate_deviations`](../LatticeGrowth/KPZ/ModerateDeviations.lean) |
+| Stationary characteristic variance | `thm:variance` | [`characteristic_variance_matching`](../LatticeGrowth/KPZ/VarianceLower.lean) |
+| Point-source mean-square and variance bounds | `bf:thm:main` | [`pointSource_shape_bound`](../LatticeGrowth/PointSource/ShapeBound.lean) |
+| Point-source law of large numbers | `bf:cor:lln` | [`pointSource_law_of_large_numbers`](../LatticeGrowth/PointSource/LawOfLargeNumbers.lean) |
 
 ## Shared notation
 
-Take independent $X\sim\mu$ and $Y\sim\nu$, put $V=X-Y$ and $\rho=\mathrm{Law}(V)$. All fluctuation targets require **both** boundary laws to be nondegenerate. Write $a=\mathrm{Var}(X)$, $b=\mathrm{Var}(Y)$ and $p=a/(a+b)$ where second moments exist. $H$ denotes the stationary field at zero tilt. Write $K_\eta(t)=\log\int e^{tx}\,d\eta$, $D(\eta)$ for its finite MGF domain, and $\mathcal J=\operatorname{int}(D(\mu)\cap(-D(\nu)))$. At a stationary tilt $(s,-s)$ in this interval,
+Let $X\sim\mu$ and $Y\sim\nu$ be independent, $V=X-Y$ and $\rho=\mathrm{Law}(V)$. Write $a=\operatorname{Var}(X)$, $b=\operatorname{Var}(Y)$ and $p=a/(a+b)$ when the variances exist and $a+b>0$. The fluctuation estimates assume both laws are nondegenerate. The exact Edwards–Wilkinson formula also covers degenerate laws with Lean's convention $0/0=0$.
+
+Write $H$ for the stationary field at zero tilt, $K_\eta(t)=\log\int e^{tx}\,d\eta$ for the cumulant-generating function, and $D(\eta)$ for its finite exponential-moment domain. At a stationary tilt $(s,-s)$ in $\mathcal J=\operatorname{int}(D(\mu)\cap(-D(\nu)))$, the imbalance and characteristic ratio are
 
 $$
 \Delta_s(m,n)=mK_\mu''(s)-nK_\nu''(-s),\qquad
 \chi(s)=K_\nu''(-s)/K_\mu''(s).
 $$
 
-`def:window` means $0<c_0\le C_0$, $A\ge0$, $N\ge1$, integer coordinates $m,n\ge0$, $c_0N\le\max(m,n)\le C_0N$, and $|\Delta_s(m,n)|\le AN^{2/3}$. Use real scales and deviation parameters where the manuscript states inequalities and natural indices for lattice coordinates. Choose constants before quantifying over endpoints, scale and deviation.
+For boundary laws with finite second moments, $\Delta_0(m,n)$ denotes $ma-nb$. The characteristic window (`def:window`) fixes $0<c_0\le C_0$ and $A\ge0$. At real scale $N\ge1$ it contains all integer endpoints $m,n\ge0$ satisfying
+
+$$
+c_0N\le\max(m,n)\le C_0N,\qquad |\Delta_s(m,n)|\le AN^{2/3}.
+$$
+
+In the two stationary KPZ theorems below, $s=0$ and the constants are uniform over the endpoints, scales and deviation parameters in the stated ranges.
 
 ## Structural results
 
-**Stationary field and tilts.** `downRight` proves joint independence and the oriented marginals for finite and infinite paths. `height_stationarity` shifts by any $(k,l)$ and subtracts $H_{k,l}$. `edge_stationarity` shifts the entire edge field. All three apply to arbitrary real boundary probability laws and extend to opposite tilts with the original update. Under (M), `edgeOrdered_of_tilts` compares the two coupled fields for fixed admissible pairs $a\leq a'$ and $b'\leq b$ on one event for all sites. [Path law](../LatticeGrowth/Model/DownRight.lean) · [Stationarity](../LatticeGrowth/Model/Stationarity.lean) · [Tilted fields](../LatticeGrowth/Model/StationaryTilts.lean) · [Comparison](../LatticeGrowth/Model/TiltMonotonicity.lean)
+### Stationary fields and boundaries
 
-**Stationary identities.** `rectangle_boundary_law` identifies the joint law of the north and east side sums with that of the bottom and left boundary heights. `height_mean` needs finite first absolute moments. `height_covariance` needs finite second moments and proves both identities in `prop:moments`. For `prop:rains-ejs`, `rains_ejs` uses the four admissible exponential moments and the finite boundary likelihood ratio. The identity includes endpoints on either axis and the origin. [Moments](../LatticeGrowth/Stationary/Moments.lean) · [Finite boundary tilt](../LatticeGrowth/Stationary/FiniteBoundaryTilt.lean) · [Rains–EJS](../LatticeGrowth/Stationary/RainsEJS.lean)
+**Stationarity.** `downRight` proves joint independence and the oriented marginals for finite and infinite paths. `height_stationarity` shifts by any $(k,\ell)$ and subtracts $H_{k,\ell}$. `edge_stationarity` shifts the entire edge field. All three apply to arbitrary real boundary probability laws and extend to opposite tilts with the original update. Under monotonicity (M), `edgeOrdered_of_tilts` compares the coupled fields for fixed admissible tilt pairs $r\le r'$ and $t'\le t$ on one event for all sites.
 
-**Boundary response and the variance lower bound.** For the common-uniform coupling, write $M(a,b)=\mathbb E H^{(a,b)}_{m,n}$, $V=\operatorname{Var}(H_{m,n})$ and $\Delta_0=m\operatorname{Var}(X)-n\operatorname{Var}(Y)$. Under local exponential moments at zero, `boundary_response` identifies $\partial_a M(0,0)$ and $\partial_b M(0,0)$ with the covariances of the height with its bottom and left boundary heights, respectively. Then `variance_response` gives $V=-\Delta_0+2\partial_a M(0,0)=\Delta_0+2\partial_b M(0,0)$ (`prop:boundary-response`). Under (M), independent resampling of each boundary coordinate proves the two covariances nonnegative using only finite second moments. Hence $V\ge|\Delta_0|$ (`cor:variance-lower-bound`). For $s\in\mathcal J$, `tilted_variance_ge_abs_cgf_imbalance` gives the lower half of `eq:variance-upper` with $\Delta_s=mK''_\mu(s)-nK''_\nu(-s)$ and the original update on common uniforms. [Response](../LatticeGrowth/Stationary/BoundaryResponse.lean) · [Coordinate resampling](../LatticeGrowth/Analysis/CoordinateCovariance.lean) · [Lower bound](../LatticeGrowth/Stationary/VarianceLower.lean) · [Tilted lower bound](../LatticeGrowth/Stationary/TiltedVarianceLower.lean)
+[Path law](../LatticeGrowth/Model/DownRight.lean) · [Stationarity](../LatticeGrowth/Model/Stationarity.lean) · [Tilted fields](../LatticeGrowth/Model/StationaryTilts.lean) · [Comparison](../LatticeGrowth/Model/TiltMonotonicity.lean)
 
-**Quenched paths and exits.** For each deterministic transition field $q$, `quenchedPathMeasure` gives the full path law in `def:Q`(i), including deterministic axes and the empty path. Its first-step formula gives the running-reward representation and rectangle comparison in `lem:Q-recursion`. Ordered arrays admit a coupling of both whole paths with the horizontal exit increasing and the vertical exit decreasing (`lem:monotone-tauY`). The crossing equivalence excludes the endpoint. For a stationary random transition field, the quenched probabilities $Q_{m+k,n}(\tau_X\le k)$ and $Q_{m,n+\ell}(\tau_Y>\ell)$ have the same distribution (`lem:exit_duality`). Whole-field stationarity and the exit translations also hold for any jointly measurable routing rule applied to the uniform and incoming gap of the opposite-tilted stationary model. For the chosen lower quantile, (M) makes the gap set closed. Its affine interpolation has a jointly measurable upper Dini derivative in $[0,1]$. On an isolated gap edge its value is the adjacent secant, and at one-sided accumulation points it equals the limsup along the support. The finite maximum uses left secants. The resulting `diniTransitionField_stationarity`, `dini_exit_translation` and `dini_exit_duality` establish `prop:path-transition-stationarity` for the actual model. [Finite paths](../LatticeGrowth/Path/Finite.lean) · [Order](../LatticeGrowth/Path/ExitOrder.lean) · [Crossing](../LatticeGrowth/Path/Crossing.lean) · [Translation and duality](../LatticeGrowth/Path/ExitTranslation.lean) · [Upper Dini route](../LatticeGrowth/Analysis/UpdateSlope.lean) · [Support-restricted slopes](../LatticeGrowth/Analysis/GapSlopeLimits.lean) · [Model path laws](../LatticeGrowth/Stationary/DiniPaths.lean)
+**Moment identities.** `rectangle_boundary_law` identifies the joint law of the north and east side sums with that of the bottom and left boundary heights. `height_mean` needs finite first absolute moments. `height_covariance` needs finite second moments and proves both identities in `prop:moments`. For `prop:rains-ejs`, `rains_ejs` uses the four admissible exponential moments and the finite boundary likelihood ratio. The identity includes endpoints on either axis and the origin.
 
-**Microscopic convexity and path comparison.** `ConvexOnGaps.monotoneOnGaps` proves `lem:convexity-implies-monotonicity` for the chosen version on the entire attainable gap set. The proof uses the product law to bound one conditional quantile somewhere in every nonempty gap tail. A rising secant would force linear growth there by convexity. Recombining two pairs of supported output increments produces arbitrarily distant attainable gaps, so the same contradiction also covers bounded supports. With at least two gap points, `hasDerivWithinAt_theta` and `diniRoute_supporting` give the ordinary inward derivative and its supporting line (`lem:convex-supporting-slopes`). [Tail witnesses](../LatticeGrowth/Analysis/ConvexTail.lean) · [Convexity implies M](../LatticeGrowth/Analysis/ConvexMonotonicity.lean) · [Supporting slopes](../LatticeGrowth/Analysis/SupportingSlope.lean)
+[Moments](../LatticeGrowth/Stationary/Moments.lean) · [Finite boundary tilt](../LatticeGrowth/Stationary/FiniteBoundaryTilt.lean) · [Rains–EJS](../LatticeGrowth/Stationary/RainsEJS.lean)
 
-For $a\le a'$ and $b'\le b$, `path_tilt_monotonicity` orders the down-step probabilities and both exit tails on a single common-uniform event, simultaneously over admissible parameters, endpoints and thresholds. For arbitrary supported boundary data with common bulk uniforms, put $G=\widehat H-H$. Then `path_boundary_comparison` gives $\mathbb E_Q G_{\tau_X,\tau_Y}\le G_{m,n}\le\mathbb E_{\widehat Q} G_{\tau_X,\tau_Y}$, with each expectation taken under its corresponding quenched law. These are `prop:path-tilt-monotonicity` and `cor:path-boundary-comparison`. [Tilt comparison](../LatticeGrowth/Stationary/PathTiltComparison.lean) · [Boundary comparison](../LatticeGrowth/Stationary/BoundaryComparison.lean)
+**Boundary response.** Write $M(r,t)=\mathbb E H^{(r,t)}_{m,n}$. Under local exponential moments at zero, `boundary_response` identifies the two partial derivatives at zero with the covariances of the height with its bottom and left boundary heights, respectively. Then `variance_response` proves `prop:boundary-response`.
 
-**Boundary decoupling** (`prop:decoupling-characterization`). For arbitrary boundary probability laws, simultaneous almost-sure additivity $H_{m,n}=H_{m,0}+H_{0,n}$ on the quadrant is equivalent to $X=g(V)$ almost surely for some Borel $g$, and to a point-mass conditional law for $\rho$-almost every gap. The proof selects a measurable factor by Fubini, then compares the conditional law with the corresponding Dirac kernel. The pointwise height recursion transfers the one-cell criterion to all sites on a single full event. `ConditionalUpdate.boundary_decoupling` uses the canonical product environment. The transferable version `boundary_decoupling_of_cell_laws` takes the one-cell input laws verified for any independent realization of the manuscript's inputs. [Checked theorem](../LatticeGrowth/Model/Decoupling.lean)
+$$
+\operatorname{Var}(H_{m,n})
+=-\Delta_0+2\partial_r M(0,0)=\Delta_0+2\partial_t M(0,0).
+$$
 
-**Nonlinearity** (`prop:cumulant-dichotomy`). **Checked.** Under nondegeneracy and finite third *absolute* moments (`MemLp id 3`, with no exponential moment hypotheses):
-1. `convex_moment_orthogonality` proves `lem:convex-orthogonality` with endpoint atoms handled explicitly, and `nonlinearityCoeff_nonneg`, `nonlinearityCoeff_eq_zero_iff_affineOnGaps` and `nonlinearityCoeff_pos` prove `prop:cumulant-dichotomy`(i)(a)$\leftrightarrow$(b) and (ii). Combining `iteratedDeriv_three_cgf_eq_thirdCumulant_tilted` with opposite-tilt persistence of APC yields `-d/ds log χ(s) = C_3(μ^{(s)}, ν^{(-s)})` (`hasDerivAt_log_characteristicRatio`, `eq:characteristic-ratio-derivative`) and `strictAntiOn_characteristicRatio` on $\mathcal J$.
-2. `LatticeGrowth.gaussian_of_indepFun_linear_forms` proves the special-case Darmois–Skitovich theorem under finite second moments only (differentiating the characteristic function twice near `0`, solving `u A = p B` and `u^2 A' + p^2 B' = -Var(R)` on `(-δ, δ)`, and inducting on expanding radii `δ / max(p, 1 - p)^k` via the functional equations from `X = R + p V`, `Z = u V - R`).
-3. `LatticeGrowth.gamma_of_beta_product_representation` proves the Lukacs-type characterization under finite second moments via the second-order Laplace ODE `q F'' F = p (1 - p) (F')^2` on `(0, ∞)`, right limits at `0`, and `eq_of_laplace_eventuallyEq_pos`, together with `laplace_gammaMeasure`, `variance_id_gammaMeasure`, and `thirdCenteredMoment_gammaMeasure`.
-4. `ConditionalUpdate.gaussianOrShiftedGammaPair_of_affineOnGaps`, `nonlinearityCoeff_eq_zero_of_gaussianOrShiftedGammaPair`, `affineOnGaps_iff_gaussianOrShiftedGammaPair`, `nonlinearityCoeff_eq_zero_iff_gaussianOrShiftedGammaPair`, and `ConditionalUpdate.cumulant_dichotomy` deliver the complete Proposition `prop:cumulant-dichotomy` (parts (i) with `0 ≤ C_3` and `(a) ↔ (b) ↔ (c)`, and part (ii) with `APC → 0 < C_3`), handling finite right endpoints directly via the joint law of `(τ₁ - X, Y - τ₂)` without pointwise quantile reflection at atoms. [Convex orthogonality](../LatticeGrowth/Analysis/ConvexOrthogonality.lean) · [Nonlinearity positivity](../LatticeGrowth/Stationary/Nonlinearity.lean) · [Gaussian characterization](../LatticeGrowth/Probability/GaussianCharacterization.lean) · [Gamma characterization](../LatticeGrowth/Probability/GammaCharacterization.lean) · [Complete dichotomy](../LatticeGrowth/Stationary/AffineClassification.lean) · [Characteristic ratio derivative](../LatticeGrowth/KPZ/TiltSeparation.lean)
+Under (M), resampling one boundary coordinate at a time proves both covariances nonnegative using only finite second moments. Hence $\operatorname{Var}(H_{m,n})\ge|\Delta_0|$ (`cor:variance-lower-bound`). For $s\in\mathcal J$, `tilted_variance_ge_abs_cgf_imbalance` gives the corresponding lower bound with $|\Delta_s|$.
 
-**Affine regression** (`prop:EW-affine-regression`). **Checked.** Under nondegeneracy and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$, `affineRegression_cumulant_characterization` proves the full three-way equivalence between `AffineRegression μ ν`, proportionality of the centered CGFs `centeredCGF (reflectMeasure ν) =ᶠ[𝓝 0] (r * centeredCGF μ ·)` for some `r > 0` (with `centeredCGF_eq_cgf_sub_mean` matching $\log\mathbb E[e^{t(Z-\mathbb E Z)}]$ and `centeredCGF_ratio_eq_variance_div` forcing `r = Var(ν)/Var(μ)`), and vanishing of `cumulantCoeff k μ ν = κ_k(μ)/Var(μ) + (-1)^{k+1} κ_k(ν)/Var(ν)` for all `k ≥ 3` (with `cumulantCoeff_three_eq_nonlinearityCoeff` matching $C_3(\mu,\nu)$ at $k=3$). Local bilateral and one-sided Laplace transform uniqueness (`eq_of_mgf_eventuallyEq_zero`, `eq_of_mgf_eventuallyEq_of_mem_interior`, `eq_of_laplace_eventuallyEq_pos`) are proved via `analyticOnNhd_complexMGF`, the identity theorem, and `Measure.ext_of_charFun`. [Local Laplace uniqueness](../LatticeGrowth/Analysis/LaplaceUniqueness.lean) · [Affine regression characterization](../LatticeGrowth/EW/Regression.lean)
+[Response](../LatticeGrowth/Stationary/BoundaryResponse.lean) · [Coordinate resampling](../LatticeGrowth/Analysis/CoordinateCovariance.lean) · [Lower bound](../LatticeGrowth/Stationary/VarianceLower.lean) · [Tilted lower bound](../LatticeGrowth/Stationary/TiltedVarianceLower.lean)
+
+**Boundary decoupling.** For arbitrary boundary laws, simultaneous almost-sure additivity $H_{m,n}=H_{m,0}+H_{0,n}$ on the quadrant is equivalent to $X=g(V)$ almost surely for some Borel $g$, and to a point-mass conditional law for $\rho$-almost every gap. The proof selects a measurable factor by Fubini, then compares the conditional law with the corresponding Dirac kernel. The pointwise recursion transfers the one-cell criterion to all sites on a single full event. [`boundary_decoupling`](../LatticeGrowth/Model/Decoupling.lean) uses the canonical product environment. `boundary_decoupling_of_cell_laws` takes the one-cell laws for general realizations (`prop:decoupling-characterization`).
+
+### Quenched paths and comparisons
+
+For each deterministic transition field $q$, `quenchedPathMeasure` gives the full path law in `def:Q`, including deterministic axes and the empty path. Its first-step formula yields the running-reward representation and rectangle comparison in `lem:Q-recursion`. Ordered arrays admit a coupling of both whole paths with the horizontal exit increasing and the vertical exit decreasing (`lem:monotone-tauY`).
+
+For a stationary transition field, $m>0$ and $n,k,\ell\ge0$, the random probabilities $Q_{m+k,n}(\tau_X\le k)$ and $Q_{m,n+\ell}(\tau_Y>\ell)$ have the same distribution (`lem:exit_duality`). For the selected quantile, the measurable upper Dini slope in $[0,1]$ defines the route. The resulting `diniTransitionField_stationarity`, `dini_exit_translation` and `dini_exit_duality` establish `prop:path-transition-stationarity`.
+
+[Finite paths](../LatticeGrowth/Path/Finite.lean) · [Order](../LatticeGrowth/Path/ExitOrder.lean) · [Crossing](../LatticeGrowth/Path/Crossing.lean) · [Translation and duality](../LatticeGrowth/Path/ExitTranslation.lean) · [Upper Dini route](../LatticeGrowth/Analysis/UpdateSlope.lean) · [Support-restricted slopes](../LatticeGrowth/Analysis/GapSlopeLimits.lean) · [Model path laws](../LatticeGrowth/Stationary/DiniPaths.lean)
+
+**Microscopic convexity.** `ConvexOnGaps.monotoneOnGaps` proves `lem:convexity-implies-monotonicity` on the entire attainable gap set. Under (C), the product law supplies bounds on $\theta_u(v)-v$ in right tails and on $\theta_u(v)$ in left tails. Convexity and the support of the two output increments rule out a secant of $\theta_u$ with slope outside $[0,1]$. With at least two gap points, `hasDerivWithinAt_theta` and `diniRoute_supporting` give the inward derivative and its supporting line (`lem:convex-supporting-slopes`).
+
+[Tail witnesses](../LatticeGrowth/Analysis/ConvexTail.lean) · [Convexity implies M](../LatticeGrowth/Analysis/ConvexMonotonicity.lean) · [Supporting slopes](../LatticeGrowth/Analysis/SupportingSlope.lean)
+
+**Path comparison.** Under (C), `path_tilt_monotonicity` orders the down-step probabilities and both exit tails on a single common-uniform event for admissible pairs $r\le r'$ and $t'\le t$, endpoints and thresholds. For supported boundary data with common bulk uniforms put $G=\widehat H-H$. Then `path_boundary_comparison` gives
+
+$$
+\mathbb E_Q G_{\tau_X,\tau_Y}\le G_{m,n}\le\mathbb E_{\widehat Q} G_{\tau_X,\tau_Y}.
+$$
+
+Each expectation uses its corresponding quenched law (`prop:path-tilt-monotonicity`, `cor:path-boundary-comparison`).
+
+[Tilt comparison](../LatticeGrowth/Stationary/PathTiltComparison.lean) · [Boundary comparison](../LatticeGrowth/Stationary/BoundaryComparison.lean)
+
+### Nonlinearity and affine regression
+
+**Nonlinearity dichotomy (`prop:cumulant-dichotomy`).** Assume both laws are nondegenerate with finite third absolute moments. Under (C), `cumulant_dichotomy` gives $C_3=\kappa_3(\mu)/a+\kappa_3(\nu)/b\ge0$, where $\kappa_3$ is the third centered moment. The following three conditions are equivalent.
+
+1. $C_3=0$.
+2. Every $\theta_u$ with $0<u<1$ is affine on the attainable gap set.
+3. Both laws are Gaussian, or up to simultaneous reflection they are the laws of $\tau_1+\Gamma_1$ and $\tau_2-\Gamma_2$ for independent gamma variables of common scale and real shifts $\tau_1,\tau_2$.
+
+The proof uses `convex_moment_orthogonality`, including atoms at the endpoints of the sign-change interval. For the Gaussian case, `gaussian_of_indepFun_linear_forms` derives the characteristic functions locally and extends them by iteration. For a finite endpoint, `gamma_of_beta_product_representation` identifies the gamma laws through the Laplace transform of the sum. The right endpoint case uses the reflected joint law, avoiding a pointwise reflection identity at atoms.
+
+Approximate polymer convexity (APC) implies strict positivity of $C_3$. Applying the third-cumulant identity to opposite tilts gives $-\frac{d}{ds}\log\chi(s)=C_3(\mu^{(s)},\nu^{(-s)})$. Thus `strictAntiOn_characteristicRatio` gives strict decrease on $\mathcal J$.
+
+[Convex orthogonality](../LatticeGrowth/Analysis/ConvexOrthogonality.lean) · [Nonlinearity](../LatticeGrowth/Stationary/Nonlinearity.lean) · [Gaussian characterization](../LatticeGrowth/Probability/GaussianCharacterization.lean) · [Gamma characterization](../LatticeGrowth/Probability/GammaCharacterization.lean) · [Dichotomy](../LatticeGrowth/Stationary/AffineClassification.lean) · [Characteristic ratio](../LatticeGrowth/KPZ/TiltSeparation.lean)
+
+**Affine regression (`prop:EW-affine-regression`).** Assume both laws are nondegenerate and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$. Write $\overline K_Z(t)=\log\mathbb E[\exp(t(Z-\mathbb EZ))]$. The theorem `affineRegression_cumulant_characterization` proves equivalence of the following conditions.
+
+1. The conditional mean satisfies $\mathbb E[X\mid V]=\mathbb EX+p(V-\mathbb EV)$ almost surely (AR).
+2. On a neighborhood of zero, $\overline K_{-Y}=r\overline K_X$ for some $r>0$. The second derivatives force $r=b/a$.
+3. For every integer $k\ge3$, $\kappa_k(\mu)/a+(-1)^{k+1}\kappa_k(\nu)/b=0$.
+
+The proof uses uniqueness of local Laplace transforms via complex analyticity and characteristic functions. The gamma characterization also uses the one-sided version.
+
+[Local Laplace uniqueness](../LatticeGrowth/Analysis/LaplaceUniqueness.lean) · [Affine regression characterization](../LatticeGrowth/EW/Regression.lean)
 
 ### Variance and exit lengths
 
-Under (C) and finite fourth moments, let $e_X=\mathbb E[\mathbb E_{Q_{m,n}}\tau_X]$ and $e_Y=\mathbb E[\mathbb E_{Q_{m,n}}\tau_Y]$. The inner expectation fixes the environment and the outer one averages over its stationary law. With $a=\operatorname{Var}(X)$, $b=\operatorname{Var}(Y)$ and $\Delta_0=ma-nb$, `variance_exit_lengths` proves both formulas of `prop:varbound` at every endpoint. [Annealed exits](../LatticeGrowth/Stationary/MeanExit.lean) · [Stationary variance–exit theorem](../LatticeGrowth/Stationary/VarianceExit.lean)
+Under (C) and finite fourth moments, let $e_X=\mathbb E[\mathbb E_{Q_{m,n}}\tau_X]$ and $e_Y=\mathbb E[\mathbb E_{Q_{m,n}}\tau_Y]$. The inner expectation fixes the environment and the outer one averages over its stationary law. Then `variance_exit_lengths` proves both formulas of `prop:varbound` at every endpoint.
 
 | Exit used | Height variance | Bound on the absolute remainder |
 | --- | --- | --- |
@@ -48,60 +111,108 @@ Under (C) and finite fourth moments, let $e_X=\mathbb E[\mathbb E_{Q_{m,n}}\tau_
 
 On either axis, `variance_exit_lengths_on_axes` gives $R^X_{m,n}=R^Y_{m,n}=0$ under (M) and finite second moments alone.
 
-In the interior, resampling one increment bounds its covariance with the height by two weighted quenched exit tails. The weights arising from the squared resampling difference have mean equal to the corresponding boundary variance. The $L^2$ extraction estimate bounds the expected absolute sum of centered i.i.d. increments with decreasing random weights in $[0,1]$ by $2\sqrt{n\operatorname{Var}(Z)}$, even when the weights depend on the entire walk. It applies to both quenched exit sums. The point-source fourth-moment dyadic weighted walk bound `bf:lem:walk` is also checked (`integral_weighted_partialSum_sq_finset_le`, `integral_weighted_partialSum_tsum_le`, `exists_weighted_partialSum_sq_le`), covering arbitrary walk-dependent weights $\sum q_k\le 1$ and all $L>0$. [Coordinate resampling](../LatticeGrowth/Stationary/ExitResampling.lean) · [Weighted walks](../LatticeGrowth/Analysis/WeightedWalk.lean) · [Quenched extraction](../LatticeGrowth/Analysis/ExitExtraction.lean) · [WALK issue #9](https://github.com/kolodziejek/lattice-growth-lean/issues/9)
+In the interior, resampling one increment bounds its covariance with the height by two weighted quenched exit tails. The weights arising from the squared resampling difference have mean equal to the corresponding boundary variance. The $L^2$ extraction estimate bounds the expected absolute sum of centered i.i.d. increments with decreasing random weights in $[0,1]$ by $2\sqrt{n\operatorname{Var}(Z)}$, even when the weights depend on the entire walk.
 
-On the common-uniform coupling, `tilted_variance_exit_lengths` applies the same two bounds at each admissible opposite tilt $(s,-s)$ whose tilted laws have finite fourth moments. It uses the original update, the actual coupled height variance, and the annealed means of its quenched exits. For a compact $K\subset\mathcal J$, `exists_uniform_tilted_variance_exit_lengths` supplies one constant for both axes, every $s\in K$ and every endpoint. The variance coefficients are $K_\mu''(s)$ and $K_\nu''(-s)$. [Tilted fourth moments](../LatticeGrowth/Analysis/TiltedFourthMoment.lean) · [Coupled variance–exit estimates](../LatticeGrowth/Stationary/TiltedVarianceExit.lean)
+On the common-uniform coupling, `tilted_variance_exit_lengths` applies the same two bounds at each admissible opposite tilt $(s,-s)$ whose tilted laws have finite fourth moments. For a compact $K\subset\mathcal J$, `exists_uniform_tilted_variance_exit_lengths` supplies one constant for both axes, every $s\in K$ and every endpoint. The variance coefficients are $K_\mu''(s)$ and $K_\nu''(-s)$.
+
+[Annealed exits](../LatticeGrowth/Stationary/MeanExit.lean) · [Coordinate resampling](../LatticeGrowth/Stationary/ExitResampling.lean) · [Quenched extraction](../LatticeGrowth/Analysis/ExitExtraction.lean) · [Variance–exit theorem](../LatticeGrowth/Stationary/VarianceExit.lean) · [Tilted fourth moments](../LatticeGrowth/Analysis/TiltedFourthMoment.lean) · [Coupled estimates](../LatticeGrowth/Stationary/TiltedVarianceExit.lean)
 
 ## Four fluctuation results
 
 ### Edwards–Wilkinson variance
 
-**Checked.** `prop:EW-variance` assumes AR and finite second moments. On the axes the variances are $ma$ and $nb$. For every $m,n\ge0$,
+Under AR and finite second moments, `heightVariance_eq_binomial` proves `prop:EW-variance`. On the axes the variances are $ma$ and $nb$. For every $m,n\ge0$,
 
 $$
-\mathrm{Var}(H_{m,n})=(a+b)\,\mathbb E|B_{m+n}-n|,\qquad B_L\sim\mathrm{Bin}(L,p).
+\operatorname{Var}(H_{m,n})=(a+b)\,\mathbb E|B_{m+n}-n|,\qquad B_L\sim\operatorname{Bin}(L,p).
 $$
 
-For nondegenerate laws, the checked `cor:EW-characteristic` gives a constant $C=C(\mu,\nu)$ such that for $L=m+n\ge 1$,
+For nondegenerate laws, `heightVariance_characteristic` (`cor:EW-characteristic`) gives a constant $C=C(\mu,\nu)$ such that for $L=m+n\ge1$,
 
 $$
-\left|\mathrm{Var}(H_{m,n})-\sqrt{2abL/\pi}\right|
+\left|\operatorname{Var}(H_{m,n})-\sqrt{2abL/\pi}\right|
 \le C(1+\Delta_0(m,n)^2)/\sqrt L .
 $$
 
-The joint product law of the independent boundary increments defines AR through a conditional expectation. The checked proof transfers it to the averaged update, uses independence of the fresh uniform from both predecessor heights, and obtains the two-neighbor recursion. Pascal’s identity gives the recursion for the binomial expectation, including zero trials. For the sharp estimate, De Moivre’s identity and the logarithmic Stirling remainder control the mean-centered absolute deviation. An integer binomial mean is a median. Comparing the distributions at neighboring integer means bounds the discrepancy of the central CDF by the largest atom, which in turn controls the shift from $Lp$ to $n$. The final constant is uniform over all endpoints and all genuine update versions for the given laws. [Characteristic estimate](../LatticeGrowth/EW/Characteristic.lean) · [Regression](../LatticeGrowth/EW/AffineRegression.lean) · [Fresh uniform](../LatticeGrowth/EW/FreshCell.lean) · [Variance recursion and solution](../LatticeGrowth/EW/Variance.lean)
+The proof transfers AR to the averaged update and uses independence of the fresh uniform from both predecessor heights to derive a two-neighbor recursion. Pascal’s identity gives the same recursion for the binomial expectation, including zero trials. De Moivre’s identity and the logarithmic Stirling remainder control the mean-centered absolute deviation. An integer binomial mean is a median. Comparing distributions at neighboring integer means bounds the discrepancy of the central CDF by the largest atom, which in turn controls the shift from $Lp$ to $n$.
+
+[Regression](../LatticeGrowth/EW/AffineRegression.lean) · [Fresh uniform](../LatticeGrowth/EW/FreshCell.lean) · [Variance recursion and solution](../LatticeGrowth/EW/Variance.lean) · [Characteristic estimate](../LatticeGrowth/EW/Characteristic.lean)
 
 ### Stationary upper-tail moderate deviations
 
-**Checked.** `thm:tails` assumes PC with parameter $\gamma>0$ and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$. In the characteristic window at zero tilt, `characteristic_upper_tail_moderate_deviations` proves that there are $c,C>0$ such that for every $N\ge1$ and $1\le t\le cN^{2/3}$,
+Under polymer convexity (PC) and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$, `characteristic_upper_tail_moderate_deviations` proves `thm:tails`. There exist $c,C>0$ such that throughout the zero-tilt characteristic window, for every $N\ge1$ and $1\le t\le cN^{2/3}$,
 
 $$
 c e^{-Ct^{3/2}}\le\mathbb P(H_{m,n}-\mathbb EH_{m,n}\ge tN^{1/3})\le C e^{-ct^{3/2}} .
 $$
 
-**Proof split (checked).** `exact_exit_mgf_le_of_Icc`, `exact_exit_mgf_le`, `exact_exit_mgf_le_of_zero_mem` and `exact_exit_fourth_moment_le_of_Icc` prove `lem:tails-exit` and the compact-uniform fourth horizontal exit-moment bound `eq:tauX4` (uniform on compact interior tilt intervals even when $0\notin\mathcal J$), and `coupled_boundary_perturbation_mgf_le_of_convex` (requiring only $0\in\operatorname{int}(D(\mu))$) and `coupled_boundary_perturbation_mgf_le` prove `lem:tails-boundary` (finite coupled boundary response via a filtration-free Doob maximal inequality on i.i.d. tilted quantile differences). Combining these with the Rains–EJS identity at $(-\delta,0)$ and $C_3(\mu,\nu)>0$, `characteristic_centered_mgf_bounds` proves `prop:tails-mgf`, giving $c\exp(cN\lambda^3)\leq \mathbb E[\exp(\lambda(H-\mathbb EH))]\leq C\exp(CN\lambda^3)$ for $0\le\lambda\le\lambda_0$ and all $N\ge 1$. Feeding this into `exists_upper_tail_of_cubic_mgf` yields `characteristic_upper_tail_moderate_deviations` (`thm:tails`). Both inequalities concern the **upper** tail. [Exact PC exits](../LatticeGrowth/KPZ/ExactExit.lean) · [Scalar MGF-to-tail transfer](../LatticeGrowth/Analysis/CubicMGF.lean) · [Moderate deviations](../LatticeGrowth/KPZ/ModerateDeviations.lean)
+Both inequalities concern the **upper** tail. The horizontal exit estimate `exact_exit_mgf_le` and the coupled boundary perturbation estimate `coupled_boundary_perturbation_mgf_le` give `lem:tails-exit` and `lem:tails-boundary`. Combining these with the Rains–EJS identity at $(-\delta,0)$ and $C_3>0$ gives `characteristic_centered_mgf_bounds` (`prop:tails-mgf`). For $0\le\lambda\le\lambda_0$ and all $N\ge1$ in the same window, the bounds have the form
+
+$$
+c\exp(cN\lambda^3)\le\mathbb E[\exp(\lambda(H_{m,n}-\mathbb EH_{m,n}))]\le C\exp(CN\lambda^3).
+$$
+
+The scalar theorem `exists_upper_tail_of_cubic_mgf` converts these bounds to the probability estimate.
+
+[Exact PC exits](../LatticeGrowth/KPZ/ExactExit.lean) · [Scalar MGF-to-tail transfer](../LatticeGrowth/Analysis/CubicMGF.lean) · [Moderate deviations](../LatticeGrowth/KPZ/ModerateDeviations.lean)
 
 ### Stationary characteristic variance
 
-**Checked.** `thm:variance` assumes APC and the same exponential moment condition at zero. `characteristic_variance_matching` proves that there are $c,C>0$ and $N_0\ge 1$ such that $cN^{2/3}\le\mathrm{Var}(H_{m,n})\le CN^{2/3}$ for all $N\ge N_0$ and all endpoints in the zero-tilt window. Any constants controlling localization may depend on the APC parameters.
+Under APC and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$, `characteristic_variance_matching` proves `thm:variance`. There exist $c,C>0$ and $N_0\ge1$ such that throughout the zero-tilt characteristic window, for all $N\ge N_0$,
 
-**Upper-bound package (checked).** `PolymerConvexWith.polymerFactor_le_one` and `convexity_hierarchy` prove `lem:tails-local` and `lem:convexity-hierarchy` ($\text{PC}\Rightarrow\text{APC}\Rightarrow\text{C}$). Pathwise recursion gives the exact exponential comparison `exponential_boundary_comparison` (`lem:exponential-boundary-comparison`) and the localized APC barrier `variance_barrier` and `variance_barrier_of_good_rect` (`lem:variance-barrier`), with pathwise exponential correction proportional to $(m+n)r^3$. On the common-uniform coupling, `variance_localization` proves `prop:variance-localization` with prefactor $mn$. Combining localization with exit translation, ordered coupled tilts, the Rains–EJS identity and the uniform signed-step cubic CGF expansion `exists_exitCGFLambda_cubic_bound` yields `variance_master` (`prop:variance-master`). Summing at $\epsilon\asymp N^{-1/3}$ bounds the horizontal exit mean (`coupledAnnealedExit_fst_le`), and the two variance–exit identities in `prop:varbound`, with compact-uniform fourth-moment errors $O(\sqrt m)$ and $O(\sqrt n)$ from `exists_uniform_tilted_variance_exit_lengths`, give the vertical exit mean and the upper half of the tilted bound $|\Delta_s|\le\mathrm{Var}(H^{(s,-s)}_{m,n})\le|\Delta_s|+CN^{2/3}$ in `variance_exits` (`cor:variance-exits`). The exact lower half is `tilted_variance_ge_abs_cgf_imbalance`, and `characteristic_variance_upper` proves the upper bound of `thm:variance` throughout the zero-tilt characteristic window. [Curvature hierarchy](../LatticeGrowth/Analysis/PolymerConvexity.lean) · [Exponential comparisons](../LatticeGrowth/Path/ExponentialComparison.lean) · [Localization](../LatticeGrowth/KPZ/Localization.lean) · [CGF Taylor expansion](../LatticeGrowth/Analysis/ExitCGFExpansion.lean) · [Master exit bound](../LatticeGrowth/KPZ/VarianceMaster.lean) · [Exit means and variance upper bound](../LatticeGrowth/KPZ/VarianceUpper.lean)
+$$
+cN^{2/3}\le\operatorname{Var}(H_{m,n})\le CN^{2/3}.
+$$
 
-**Lower-bound package (checked).** Tilting to $(-\epsilon,\epsilon)$ with $\epsilon=\vartheta N^{-1/3}$, strict positivity $C_3(\mu,\nu)>0$ and compact-tilt CGF bounds give uniform curvature $c_2N\le\varphi''_{m,n}(s)\le C_2N$ near zero and positive mean separation $\mathbb EH^{(-\epsilon,\epsilon)}_{m,n}-\mathbb EH_{m,n}\ge a\vartheta^2 N^{1/3}$ alongside tilted variance and vertical exit-mean controls (`exists_tiltedMeanPhi_secondDeriv_bounds`, `exists_tilt_separation_and_controls`). Retaining the tilted vertical increments only on the first $L=\lceil R\vartheta N^{2/3}\rceil$ sites (`mixedHeight`), exit-mean Markov bounds, localized APC comparison (`mixedHeight_ge_coupledHeight_sub_loss`) and Chebyshev's inequality yield the high-deviation event `exists_mixedHeight_high_event`. Finite-prefix vertical boundary change of measure (`integral_height_prefix_tilt`), the uniform cubic second-moment bound $\mathbb E[G^2]\le\exp(C_R\vartheta^3)$ (`exists_prefixTiltDensity_sq_bound`) and Cauchy–Schwarz transfer (`measureReal_height_ge_of_mixedHeight`) give `characteristic_upward_deviation_prob`, `characteristic_variance_lower` and `characteristic_variance_matching`. [Tilt separation](../LatticeGrowth/KPZ/TiltSeparation.lean) · [Prefix boundary tilt](../LatticeGrowth/Stationary/PrefixBoundaryTilt.lean) · [Mixed boundary](../LatticeGrowth/KPZ/MixedBoundary.lean) · [Variance lower and matching bounds](../LatticeGrowth/KPZ/VarianceLower.lean)
+**Upper bound.** The curvature implications are $\mathrm{PC}\Rightarrow\mathrm{APC}\Rightarrow\mathrm C\Rightarrow\mathrm M$. Under APC the comparison `variance_barrier` has an exponential correction proportional to $(m+n)r^3$ in the exponent. On the common-uniform coupling, `variance_localization` bounds the exceptional event with prefactor $mn$. Exit translation, ordered coupled tilts, the Rains–EJS identity and a uniform cubic expansion then give `variance_master`.
+
+Summing at $\epsilon\asymp N^{-1/3}$ bounds the mean horizontal exit. The two variance–exit identities give the vertical exit mean and the upper bound in `variance_exits` (`cor:variance-exits`). For the prescribed small tilts and endpoint ranges the resulting estimate is
+
+$$
+|\Delta_s|\le\operatorname{Var}(H^{(s,-s)}_{m,n})\le|\Delta_s|+CN^{2/3}.
+$$
+
+[Curvature hierarchy](../LatticeGrowth/Analysis/PolymerConvexity.lean) · [Exponential comparisons](../LatticeGrowth/Path/ExponentialComparison.lean) · [Localization](../LatticeGrowth/KPZ/Localization.lean) · [CGF expansion](../LatticeGrowth/Analysis/ExitCGFExpansion.lean) · [Master exit bound](../LatticeGrowth/KPZ/VarianceMaster.lean) · [Variance upper bound](../LatticeGrowth/KPZ/VarianceUpper.lean)
+
+**Lower bound.** At tilt $(-\epsilon,\epsilon)$ with $\epsilon=\vartheta N^{-1/3}$, strict positivity of $C_3$ and uniform curvature give a positive mean separation of order $\vartheta^2 N^{1/3}$. The mixed field retains the tilted vertical increments only on the first $\lceil R\vartheta N^{2/3}\rceil$ sites. The exit-mean and localized APC estimates together with Chebyshev’s inequality yield `exists_mixedHeight_high_event`. A change of measure on that finite prefix and Cauchy–Schwarz transfer the event to the original law, giving `characteristic_upward_deviation_prob` and `characteristic_variance_lower`.
+
+[Tilt separation](../LatticeGrowth/KPZ/TiltSeparation.lean) · [Prefix boundary tilt](../LatticeGrowth/Stationary/PrefixBoundaryTilt.lean) · [Mixed boundary](../LatticeGrowth/KPZ/MixedBoundary.lean) · [Variance lower and matching bounds](../LatticeGrowth/KPZ/VarianceLower.lean)
 
 ### Point-source growth and law of large numbers
 
-**Checked.** `ConditionalUpdate.pointSource_shape_bound` proves `bf:thm:main` under nondegeneracy of both laws, PC, BI (`BoundaryIntegrable`), and nonempty $\mathcal J=\operatorname{int}(D(\mu)\cap(-D(\nu)))$ (without assuming $0\in\mathcal J$). For every compact $J_0\subset\mathcal J$, there exist $C>0$ and $L_0\in\mathbb N$ such that for all $z\in\mathbb N_{>0}^2$ with $L=|z|_1\ge L_0$ and $z_1/z_2\in\chi(J_0)$, $H^\square_{o+z}\in L^2$ and
+Let $o=(1,1)$, $L=|z|_1$ and
+
+$$
+\ell_s(z)=z_1K_\mu'(s)+z_2K_\nu'(-s),\qquad
+\mathfrak f(z)=\inf_{s\in\mathcal J}\ell_s(z).
+$$
+
+Assume both laws are nondegenerate and satisfy PC and boundary integrability (BI). The interior opposite-tilt domain $\mathcal J$ must be nonempty and can exclude zero.
+
+**Point-source theorem.** For every compact $J_0\subset\mathcal J$, `pointSource_shape_bound` (`bf:thm:main`) gives $C>0$ and $L_0\in\mathbb N$ such that for all $z\in\mathbb N_{>0}^2$ with $L\ge L_0$ and $z_1/z_2\in\chi(J_0)$, the height $H^\square_{o+z}$ is square integrable and
 
 $$
 \mathbb E[(H^\square_{o+z}-\mathfrak f(z))^2]\le CL^{2/3},\qquad
-\mathrm{Var}(H^\square_{o+z})\le CL^{2/3}.
+\operatorname{Var}(H^\square_{o+z})\le CL^{2/3}.
 $$
 
-`ConditionalUpdate.pointSource_law_of_large_numbers` proves `bf:cor:lln`: for every fixed $x,y>0$ and $\lambda\in\mathcal J$ with $x/y=\chi(\lambda)$, $\mathfrak f(x,y)=\ell_\lambda(x,y)$, eventually $(\lfloor Nx\rfloor,\lfloor Ny\rfloor)\in\mathbb Z_{>0}^2$, $H^\square_{\lfloor Nx\rfloor,\lfloor Ny\rfloor}/N\in L^2$ for every $N$, and $H^\square_{\lfloor Nx\rfloor,\lfloor Ny\rfloor}/N\to\mathfrak f(x,y)$ both in $L^2$ (`eLpNorm` and mean-square error with quantitative $O(N^{-4/3})$ rate `pointSource_lln_l2_rate`) and almost surely along $N\in\mathbb N$.
+**Law of large numbers.** Fix $x,y>0$ and $\lambda\in\mathcal J$ with $x/y=\chi(\lambda)$. Then `pointSource_law_of_large_numbers` (`bf:cor:lln`) proves the following limit in $L^2$ and almost surely along natural $N$.
 
-1. **Field, rewards and domination (checked).** `PointSource/Field.lean` defines `rewardA_ereal`, `rewardB_ereal`, `rewardA`, `rewardB`, and `BoundaryIntegrable` (explicit a.s. finiteness in `EReal` plus `MemLp 2`, proved equivalent to `𝔼[𝔞_U^2 + 𝔟_U^2] < ∞` in `boundaryIntegrable_iff_integrable_sq_add`), proves measurability and support membership under `(M)`, builds `pointSourceHeight`, `pointSourceAbsHeight`, and `pointSourceHeightEReal` from $o=(1,1)$ with unused $U_{1,1}$, first-row/column sums starting at index $2$, exterior axes at $-\infty$, and uniqueness via `height_unique` (`pointSourceHeight_unique`, `pointSourceAbsHeight_unique`), and proves `pointSource_domination`, `coupledHeight_recentered_identDistrib`, `integral_rewards_le_deriv_cgf`, and `pointSource_memLp_two_and_coarse_bound` (`bf:prop:domination`).
-2. **Compact stationary inputs and shape theory (checked).** `PointSource/VerticalExit.lean` proves `exact_vertical_exit_one_point_le` and `exact_vertical_exit_fourth_moment_le_of_Icc` by direct mirrored comparison on the original update via `path_tilt_monotonicity`, `exponential_boundary_comparison`, Cauchy–Schwarz, `rains_ejs_commonUniform`, and vertical `dini_exit_translation`. `PointSource/StationaryInput.lean` proves `memLp_coupledHeight_oppositeTilt` and `exists_uniform_stationary_input` (`bf:lem:stationary-input`, including explicit `MemLp 2` and `Integrable` witnesses) without assuming BI or $0\in\mathcal J$. `PointSource/Shape.lean` defines `shapeLinear`, `shapeFunction`, `characteristicSector`, `characteristicTilt`, `normalizedAngle`, and `normalizedCharacteristicAngle`, and proves `contDiffOn_shapeFunction`, `exists_shape_tangent_plane_bound`, `exists_shape_imbalance_bound`, and `exists_shapeFunction_lipschitzOn_compact_sector` (`bf:eq:shape`, `bf:lem:shape`).
-3. **Cut coupling, deficit recursion, sector induction and LLN (checked).** `PointSource/Cut.lean` proves `ae_pointSource_cut_inequality` and full quenched-law independence `indepFun_cutPathMeasure_cutLinePointSourceHeights` (`bf:lem:cut`). `PointSource/Recursion.lean` combines `bf:lem:cut`, `bf:lem:walk`, `bf:lem:stationary-input`, and `bf:lem:shape` to prove `cutKernel_eq_zero_of_notMem`, `mem_exitTargets_of_cutKernel_pos`, and `exists_pointSource_deficit_recursion` (`bf:lem:recursion`). `PointSource/ShapeBound.lean` proves `ConditionalUpdate.deterministic_sector_induction`, `pointSourceDeficit_coarse_bound`, `pointSource_positive_part_bound`, and `pointSource_shape_bound` (`bf:thm:main`). `PointSource/LawOfLargeNumbers.lean` proves `pointSource_lln_l2_rate` and `pointSource_law_of_large_numbers` (`bf:cor:lln`). [Field](../LatticeGrowth/PointSource/Field.lean) · [Vertical exit](../LatticeGrowth/PointSource/VerticalExit.lean) · [Stationary input](../LatticeGrowth/PointSource/StationaryInput.lean) · [Shape](../LatticeGrowth/PointSource/Shape.lean) · [Cut](../LatticeGrowth/PointSource/Cut.lean) · [Recursion](../LatticeGrowth/PointSource/Recursion.lean) · [Shape bound](../LatticeGrowth/PointSource/ShapeBound.lean) · [LLN](../LatticeGrowth/PointSource/LawOfLargeNumbers.lean)
+$$
+\frac{H^\square_{\lfloor Nx\rfloor,\lfloor Ny\rfloor}}{N}
+\longrightarrow\mathfrak f(x,y)=\ell_\lambda(x,y).
+$$
 
-The example table, model-specific curvature verifications, further comparison corollaries and conjectures have no independent release requirement. Appendix lemmas enter when a target imports them. In particular, the stationary estimates supply the point-source variance upper bound and exit moments without requiring the completed stationary lower variance or the final moderate-deviation theorem.
+The extended field `pointSourceHeightEReal` takes the value $-\infty$ on the exterior axes. For the real sequence, `pointSourceAbsHeight` uses zero on those axes. Both floored coordinates are eventually positive, so this convention affects only finitely many indices. The theorem includes convergence in `eLpNorm` and in mean square. The squared error is $O(N^{-4/3})$ by `pointSource_lln_l2_rate`.
+
+#### Proof of the point-source estimates
+
+1. **Rewards and comparison.** The first-row and first-column rewards are the extended infima of $\theta_u(v)$ and $\theta_u(v)-v$ over attainable gaps. `BoundaryIntegrable` requires almost-sure finiteness of both and square integrability of their real values. The first sums start at index 2 and $U_{1,1}$ is unused. The comparison `pointSource_domination` uses common bulk uniforms and subtracts the stationary height at $o$. The recentered field has the stationary law. This gives the positive-part bound, together with the stationary variance estimate.
+2. **Uniform stationary estimates.** `exact_exit_fourth_moment_le_of_Icc` controls the horizontal exit. The vertical argument keeps the original update. It uses `diniTransitionField_le_of_tilts`, `quenched_exit_tail_order` and `exponential_boundary_comparison_vertical`, followed by Cauchy–Schwarz, `rains_ejs_commonUniform` and `dini_exit_translation`. The result is `exact_vertical_exit_fourth_moment_le_of_Icc`. For compact interior tilt sets and $|\Delta_s(m,n)|\le A(m+n)^{2/3}$, `exists_uniform_stationary_input` bounds the variance by $C(m+n)^{2/3}$ and the annealed fourth moment of $\tau_X+\tau_Y$ by $C(m+n)^{8/3}$ (`bf:lem:stationary-input`). Neither BI nor $0\in\mathcal J$ is needed for this lemma.
+3. **Shape and weighted walks.** The reward means give a lower bound for all the linear functions $\ell_s$ on the quadrant. The shape is finite, concave and positively homogeneous there. It is $C^2$ on the characteristic sector. `exists_shape_tangent_plane_bound` and `exists_shape_imbalance_bound` give the two quadratic errors of `bf:lem:shape`. The dyadic fourth-moment estimate `exists_weighted_partialSum_sq_le` allows the weights to depend on the entire walk (`bf:lem:walk`).
+4. **Cut and recursion.** Fresh boundary inputs and common bulk uniforms strictly northeast of a cut yield `ae_pointSource_cut_inequality`. The entire quenched path law is independent of the joint family of point-source heights along both cut lines (`bf:lem:cut`). For a half-size cut the exit induces a random displacement $w$ with $L/3\le |w|_1\le q_0L$ for a fixed $q_0<1$. The fourth moment of the change in normalized direction is $O(L^{-4/3})$. These estimates enter `exists_pointSource_deficit_recursion` (`bf:lem:recursion`).
+5. **Sector induction.** `deterministic_sector_induction` bounds the negative-part $L^2$ norm on an enlarged direction interval using the distance to its complement. The original compact sector has positive margin. Combining both parts gives the mean-square bound. For the LLN, the displacement is $(\lfloor Nx\rfloor,\lfloor Ny\rfloor)-o$. Local Lipschitz continuity controls rounding, and summability of the normalized squared error gives almost-sure convergence.
+
+[Field](../LatticeGrowth/PointSource/Field.lean) · [Vertical exit](../LatticeGrowth/PointSource/VerticalExit.lean) · [Stationary input](../LatticeGrowth/PointSource/StationaryInput.lean) · [Shape](../LatticeGrowth/PointSource/Shape.lean) · [Weighted walks](../LatticeGrowth/Analysis/WeightedWalk.lean) · [Cut](../LatticeGrowth/PointSource/Cut.lean) · [Recursion](../LatticeGrowth/PointSource/Recursion.lean) · [Shape bound](../LatticeGrowth/PointSource/ShapeBound.lean) · [LLN](../LatticeGrowth/PointSource/LawOfLargeNumbers.lean)
+
+The scope covers the principal results and their supporting lemmas. Model-specific curvature verifications, the example table, further comparison corollaries and conjectures lie outside this scope.
