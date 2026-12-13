@@ -135,9 +135,9 @@ theorem deterministic_sector_induction
     have h2 : C_step / ε ≤ max (C_coarse * ((L_star : ℝ) + 1)) (C_step / ε) := le_max_right _ _
     dsimp [B]; linarith only [h1, h2]
   have hB_base : C_coarse * ((L_star : ℝ) + 1) ≤ B :=
-    (le_max_left _ _).trans (by dsimp [B]; linarith)
+    (le_max_left _ _).trans (le_add_of_nonneg_right zero_le_one)
   have hB_ind : C_step ≤ ε * B := by
-    have h1 : C_step / ε ≤ B := (le_max_right _ _).trans (by dsimp [B]; linarith)
+    have h1 : C_step / ε ≤ B := (le_max_right _ _).trans (le_add_of_nonneg_right zero_le_one)
     exact (div_le_iff₀ hε_pos).mp h1 |>.trans_eq (mul_comm B ε)
   refine ⟨B, hB_pos, ?_⟩
   -- Strong induction on `N = z.1 + z.2`.

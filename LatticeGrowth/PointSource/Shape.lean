@@ -1074,4 +1074,3 @@ theorem exists_shapeFunction_lipschitzOn_compact_sector
 end ConditionalUpdate
 
 end LatticeGrowth
-
