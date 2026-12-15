@@ -1,6 +1,6 @@
-# Principal results and proof contracts
+# Principal results and assumptions
 
-The following eight results are listed in the order of the [15 December 2026 manuscript](../formalization.yaml). The links open the proofs in the library. All declarations below are in `LatticeGrowth.ConditionalUpdate` except the affine regression characterization in `LatticeGrowth`. See the [foundations guide](foundations.md) for the model and the [proof index](work-packages.md) for dependencies.
+The table follows the [15 December 2026 manuscript](https://github.com/kolodziejek/lattice-growth-lean/tree/main/manuscript) and links to the library proofs. The declarations in this table are in `LatticeGrowth.ConditionalUpdate` except the affine regression characterization in `LatticeGrowth`. See the [foundations guide](foundations.md) for the model and the [proof index](work-packages.md) for dependencies.
 
 | Manuscript | Result | TeX label | Lean declaration |
 | --- | --- | --- | --- |

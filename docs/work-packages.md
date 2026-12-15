@@ -1,6 +1,6 @@
-# Proof packages and dependencies
+# Proof index and dependencies
 
-The package IDs in the project history group related proofs. Each row links to the Lean sources and names representative declarations or manuscript labels. All packages below contribute to the checked principal-results scope. The [foundations guide](foundations.md) describes the model and the [results guide](results.md) gives theorem statements and assumptions.
+Each row groups related proofs and links the Lean modules to manuscript labels or key declarations. The IDs match the abbreviations used in the project history. See the [foundations guide](foundations.md) for the model and the [results guide](results.md) for the statements and assumptions.
 
 ## How the proofs fit together
 
@@ -59,7 +59,7 @@ The stationary variance lower bound and the upper-tail theorem are separate conc
 
 ## Tilt calculus and structural results
 
-The tilt package spans several modules. Under opposite tilts, the second boundary law is evaluated at $-s$.
+Under opposite tilts, the second boundary law is evaluated at $-s$.
 
 | ID | Lean sources | Result |
 | --- | --- | --- |

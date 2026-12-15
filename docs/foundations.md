@@ -1,6 +1,6 @@
 # Conditional updates and the lattice model
 
-The [manuscript](../formalization.yaml) fixes a Borel conditional law in `eq:sigma-v`. This choice matters when comparing two fields driven by the same uniforms or evaluating an update at an exceptional gap. The Lean model separates the deterministic recursion, the conditional update and the probability law of the inputs.
+The manuscript fixes a Borel conditional law in [`eq:sigma-v`](https://github.com/kolodziejek/lattice-growth-lean/blob/manuscript-v6-arxiv1/manuscript/v6-arxiv1/manuscript.tex#L407-L414). This choice matters when comparing two fields driven by the same uniforms or evaluating an update at an exceptional gap. The Lean model separates the deterministic recursion, the conditional update and the probability law of the inputs.
 
 ## Conditional law and support
 
@@ -41,7 +41,7 @@ The translated environment gives the whole-field identities `height_stationarity
 
 [Frontier invariant](../LatticeGrowth/Model/Frontier.lean) · [Path geometry](../LatticeGrowth/Model/DownRightPath.lean) · [Down-right law](../LatticeGrowth/Model/DownRight.lean) · [Translated field](../LatticeGrowth/Model/Stationarity.lean) · [General input spaces](../LatticeGrowth/Model/Realization.lean)
 
-## Version and tilt contracts
+## Conditional law versions and exponential tilts
 
 **Arbitrary versions.** Two disintegrations agree on a single $\rho$-full set of gaps, simultaneously for all quantile levels. Every stationary incoming gap has law $\rho$. An induction over countably many cells gives `inputHeight_ae_eq`, equality of the whole quadrant on one full event with the same inputs.
 

@@ -2,13 +2,13 @@
 
 This repository formalizes eight principal results of *KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models* by Bartosz Kołodziejek, Evan Sorensen and Xiaolin Zeng.
 
-The proofs correspond to the [manuscript prepared for arXiv on 15 December 2026](formalization.yaml), pinned as `manuscript-v6-arxiv1`. All statement numbers below refer to that version.
+The statement numbers refer to the [15 December 2026 manuscript](https://github.com/kolodziejek/lattice-growth-lean/tree/main/manuscript), pinned as `manuscript-v6-arxiv1`.
 
-[Model and assumptions](docs/foundations.md) · [Precise statements](docs/results.md) · [Proof index](docs/work-packages.md) · [Verification](docs/verification.md)
+[Model and assumptions](docs/foundations.md) · [Precise statements](docs/results.md) · [Proof index](docs/work-packages.md) · [Verification](docs/verification.md) · [Contributing](https://github.com/kolodziejek/lattice-growth-lean/blob/main/CONTRIBUTING.md)
 
 ## Eight checked statements
 
-The links pair each independent statement with its proof in the namespace `LatticeGrowth.Palomar`. The [library](LatticeGrowth.lean) contains the supporting lemmas. The [source record](formalization.yaml) maps the manuscript labels to the underlying declarations.
+Each row links an independent statement to its proof. The [source record](formalization.yaml) maps the manuscript labels to the underlying [library](LatticeGrowth.lean) declarations.
 
 | Manuscript | Result | What Lean proves | Statement | Proof |
 | --- | --- | --- | --- | --- |
@@ -32,10 +32,10 @@ scripts/check-lean.sh
 
 The check builds the library and solution with warnings as errors, audits their dependencies and compiles the separate statement file. **Only `Challenge.lean` contains deliberate proof holes**, one per statement. It imports mathlib directly. The proved solution never imports the challenge. The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-For independent comparison on Linux with Bubblewrap, run `python3 scripts/compare.py`. See [how verification works](docs/verification.md) for the distinction between the local checks and a Palomar registry run.
+The [verification guide](docs/verification.md) covers the manuscript checksums, Lean kernel replay and independent comparison on Linux.
 
 ## Source and credit
 
-Bartosz Kołodziejek directed the formalization. OpenAI Codex and Carbon 4 agents developed and checked the Lean proofs. The metadata describes the automated review and the differences between the formal proofs and the manuscript.
+Bartosz Kołodziejek directed the formalization. OpenAI Codex and Carbon 4 agents developed and checked the Lean proofs. The [project metadata](formalization.yaml) records the automated review and differences between the formal proofs and the manuscript.
 
 The formalization and project documentation are licensed under [Apache-2.0](LICENSE). The manuscript and bibliography retain their own rights.

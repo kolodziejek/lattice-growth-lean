@@ -1,11 +1,11 @@
-## Paper correspondence
+## Change
 
-Issue and package ID, source label, statement and hypotheses. Explain any change in proof or generality.
+What changed and why? Link a related issue if there is one.
 
-## Checked declarations
+## Mathematical scope
 
-List the public Lean names and their modules. Name the next package that can use them.
+For Lean changes, identify the affected declarations and manuscript results. Explain any changes to hypotheses, conclusions or proof strategy.
 
 ## Verification
 
-Record the result of `scripts/check.sh`, the base commit and any remaining proof obligations. Review the elaborated statement against the pinned source before closing the issue.
+List the checks you ran and their results. For proof changes, include the outcome of `scripts/check.sh`.

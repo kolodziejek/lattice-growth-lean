@@ -1,4 +1,3 @@
-# Palomar accepts named author and maintainer records with a separate ORCID iD.
 version: "v0.4"
 
 project:
@@ -43,7 +42,7 @@ sources:
     relationship: "formalizes"
     id: "sha256:f63284d1bbf86c92a28c2bf1793040c6fe6377739a1ee5ce3713b3010043ebaa"
     location: >-
-      Manuscript prepared for arXiv on 15 December 2026, pinned as
+      Manuscript of 15 December 2026, pinned as
       manuscript-v6-arxiv1. The identifier hashes manuscript.tex.
       The alignment gives the printed result numbers and TeX labels.
     license: "unknown"
