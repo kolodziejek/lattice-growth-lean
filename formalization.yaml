@@ -41,7 +41,7 @@ sources:
         orcid: "0000-0002-4226-400X"
     type: "paper"
     relationship: "formalizes"
-    id: "sha256:c7d226efa626939a1322b758af287f025a1a02f570fd498bda3f3e428fd77197"
+    id: "sha256:f63284d1bbf86c92a28c2bf1793040c6fe6377739a1ee5ce3713b3010043ebaa"
     location: >-
       Manuscript prepared for arXiv on 15 December 2026, pinned as
       manuscript-v6-arxiv1. The identifier hashes manuscript.tex.

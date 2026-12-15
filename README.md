@@ -4,10 +4,6 @@ This repository formalizes eight principal results of *KPZ and Edwards-Wilkinson
 
 The proofs correspond to the [manuscript prepared for arXiv on 15 December 2026](formalization.yaml), pinned as `manuscript-v6-arxiv1`. All statement numbers below refer to that version.
 
-How can the same construction produce two different fluctuation scales? Start with independent random increments on the bottom and left edges of the quadrant. At each new site, subtract the western height from the southern height. Given this difference, draw a new horizontal increment from the corresponding conditional law and add it to the western height. The choice of boundary laws determines the conditional update.
-
-Along characteristic directions, affine regression gives stationary variance of order $N^{1/2}$. Approximate polymer convexity gives variance of order $N^{2/3}$ under the stated moment assumptions. With exact polymer convexity the proofs also control the upper tail and growth from a single source.
-
 [Model and assumptions](docs/foundations.md) · [Precise statements](docs/results.md) · [Proof index](docs/work-packages.md) · [Verification](docs/verification.md)
 
 ## Eight checked statements
@@ -24,8 +20,6 @@ The links pair each independent statement with its proof in the namespace `Latti
 | Theorem 10.1 | Stationary KPZ variance | Matching bounds of order $N^{2/3}$ throughout the characteristic window | [`kpzVariance`](Challenge.lean#L228) | [Proof](Solution.lean#L162) |
 | Theorem 11.5 | Point-source growth | Mean-square error about the shape and variance are both at most $CL^{2/3}$ in compact characteristic sectors | [`pointSource`](Challenge.lean#L254) | [Proof](Solution.lean#L196) |
 | Corollary 11.9 | Law of large numbers | Convergence to the shape in $L^2$ and almost surely along each fixed characteristic ray | [`lawOfLargeNumbers`](Challenge.lean#L271) | [Proof](Solution.lean#L215) |
-
-Here $N$ measures stationary endpoint scale and $L$ is the sum of the displacement coordinates from $(1,1)$. Both upper-tail bounds concern the same upper-tail event. The point-source result includes the squared bias. A matching point-source variance lower bound, a limiting distribution, model-specific examples, supplementary comparisons and conjectures are outside this formalization.
 
 ## Reproduce the checks
 

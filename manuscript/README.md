@@ -36,8 +36,6 @@ The numbers and pages below come from the compiled TeX. Links in the first colum
 | [Theorem 11.5](v6-arxiv1/manuscript.tex#L5398-L5410) | 58 | `bf:thm:main` | [`pointSource`](../Solution.lean#L196) |
 | [Corollary 11.9](v6-arxiv1/manuscript.tex#L5890-L5901) | 63 | `bf:cor:lln` | [`lawOfLargeNumbers`](../Solution.lean#L215) |
 
-## Revision history
-
-The Lean development began with the [11 December working draft](https://github.com/kolodziejek/lattice-growth-lean/tree/manuscript-v4-b/manuscript/v4-b). All eight labels above remain in the 15 December manuscript. The authors now specify the supported conditional law at every attainable gap, as Lean already does. The hypotheses and conclusions of the eight results still match the formalization. The earlier snapshot remains available at `manuscript-v4-b`. Preserve both tags when adding a later revision.
+## Rights
 
 The Apache-2.0 licence covers the formalization and project documentation. The manuscript and bibliography retain their own rights and are excluded from the standalone Lean distribution.
