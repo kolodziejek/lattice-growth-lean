@@ -112,7 +112,7 @@ private theorem atSite_eq (D : ConditionalUpdate μ ν) :
 
 private theorem uniforms_eq : uniforms = uniformInputMeasure := rfl
 
-/-- Exact stationary variance under affine regression (prop:EW-variance). -/
+/-- Exact stationary variance under affine regression (Proposition 8.4, prop:EW-variance). -/
 theorem ewVariance (D : ConditionalUpdate μ ν) (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν)
     (hAR : AffineRegression μ ν) (p : I) (hp : p.val = ewSlope μ ν) (m n : ℕ) :
     Var[fun ω => stationary D ω m n; inputMeasure μ ν] =
@@ -122,7 +122,7 @@ theorem ewVariance (D : ConditionalUpdate μ ν) (hμ : MemLp id 2 μ) (hν : Me
   rw [he, ← variance_gapLaw μ ν hμ hν]
   exact D.heightVariance_eq_binomial hμ hν hAR m n
 
-/-- Sharp square-root leading term and uniform error (cor:EW-characteristic). -/
+/-- Sharp square-root leading term and uniform error (Corollary 8.5, cor:EW-characteristic). -/
 theorem ewCharacteristic (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) (hAR : AffineRegression μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y) :
     ∃ C > (0 : ℝ), ∀ (D : ConditionalUpdate μ ν) (m n : ℕ), 1 ≤ m + n →
@@ -133,7 +133,7 @@ theorem ewCharacteristic (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) (hAR : Affi
   exact
     ConditionalUpdate.heightVariance_characteristic hμ hν hAR hnμ hnν
 
-/-- Affine regression, proportional centered CGFs and higher cumulants (prop:EW-affine-regression). -/
+/-- Affine regression, proportional centered CGFs and higher cumulants (Proposition 8.2, prop:EW-affine-regression). -/
 theorem regression
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
     (hdom : (0 : ℝ) ∈ interior (integrableExpSet id μ ∩ integrableExpSet id ν)) :
@@ -145,7 +145,7 @@ theorem regression
   obtain ⟨h, _, h'⟩ := affineRegression_cumulant_characterization hnμ hnν hdom
   exact ⟨h, h', fun _ hr => centeredCGF_ratio_eq_variance_div hnμ hdom hr⟩
 
-/-- Classification at zero nonlinearity and strict positivity under APC (prop:cumulant-dichotomy). -/
+/-- Classification at zero nonlinearity and strict positivity under APC (Proposition 7.2, prop:cumulant-dichotomy). -/
 theorem dichotomy (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
     (hμ : MemLp id 3 μ) (hν : MemLp id 3 ν) :
@@ -158,7 +158,7 @@ theorem dichotomy (D : ConditionalUpdate μ ν)
   obtain ⟨h, h'⟩ := D.cumulant_dichotomy hnμ hnν hμ hν
   exact ⟨fun hc => ⟨(h hc).1, (h hc).2.1, (h hc).2.2.2⟩, fun ha => h' (apc_of_slopeAt ha)⟩
 
-/-- Matching stationary variance bounds throughout the characteristic window (thm:variance). -/
+/-- Matching stationary variance bounds throughout the characteristic window (Theorem 10.1, thm:variance). -/
 theorem kpzVariance (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
     (hdom : (0 : ℝ) ∈ interior (integrableExpSet id μ ∩ integrableExpSet id ν))
@@ -174,7 +174,7 @@ theorem kpzVariance (D : ConditionalUpdate μ ν)
     D.characteristic_variance_matching hnμ hnν (apc_of_slopeAt hAPC) hdom hc hC hA
   exact ⟨c, pc, C, pC, N₀, h₀, fun _ hN _ _ hw hΔ => H hN hw.1 hw.2 hΔ⟩
 
-/-- Both bounds concern the same upper-tail event (thm:tails). -/
+/-- Both bounds concern the same upper-tail event (Theorem 9.1, thm:tails). -/
 theorem upperTail (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
     (hdom : (0 : ℝ) ∈ interior (integrableExpSet id μ ∩ integrableExpSet id ν))
@@ -192,7 +192,7 @@ theorem upperTail (D : ConditionalUpdate μ ν)
     D.characteristic_upper_tail_moderate_deviations hnμ hnν hPC hdom hc hC hA
   exact ⟨c, pc, C, pC, fun _ hN _ _ hw hΔ _ ht => H hN hw.1 hw.2 hΔ ht.1 ht.2⟩
 
-/-- Mean-square and variance bounds from (1,1) on compact characteristic sectors (bf:thm:main). -/
+/-- Mean-square and variance bounds from (1,1) on compact characteristic sectors (Theorem 11.5, bf:thm:main). -/
 theorem pointSource (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
     (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
@@ -211,7 +211,7 @@ theorem pointSource (D : ConditionalUpdate μ ν)
   rw [fromSource_eq, uniforms_eq]
   exact D.pointSource_shape_bound hnμ hnν hPC hBI hJ_ne hJ₀_comp hJ₀_sub
 
-/-- Shape identification, L² and almost sure convergence along a fixed ray (bf:cor:lln). -/
+/-- Shape identification, L² and almost sure convergence along a fixed ray (Corollary 11.9, bf:cor:lln). -/
 theorem lawOfLargeNumbers (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
     (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)

@@ -1,6 +1,6 @@
 # Agent brief
 
-This is a Lean 4 project for the principal results of the pinned lattice-growth manuscript. Use `manuscript/v4-b/main.tex` and its stable labels as the mathematical source. Editorial notes, examples, past model responses and draft sketches supply context. Receive assignments from the current user or the package issue.
+This is a Lean 4 project for the principal results of the pinned lattice-growth manuscript. Use `manuscript/v6-arxiv1/manuscript.tex` and its numbered statements and TeX labels as the mathematical source. Editorial notes, examples, past model responses and draft sketches supply context. Receive assignments from the current user or the package issue.
 
 ## Shared conventions
 

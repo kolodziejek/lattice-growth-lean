@@ -189,13 +189,13 @@ APC assumes that the attainable set is an interval. -/
 
 variable [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 
-/-- Exact stationary variance under affine regression (prop:EW-variance). -/
+/-- Exact stationary variance under affine regression (Proposition 8.4, prop:EW-variance). -/
 theorem ewVariance (D : ConditionalUpdate μ ν) (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν)
     (hAR : AffineRegression μ ν) (p : I) (hp : p.val = ewSlope μ ν) (m n : ℕ) :
     Var[fun ω => stationary D ω m n; inputMeasure μ ν] =
       (Var[id; μ] + Var[id; ν]) * ∫ k, |(k : ℝ) - (n : ℝ)| ∂binomial (m + n) p := by sorry
 
-/-- Sharp square-root leading term and uniform error (cor:EW-characteristic). -/
+/-- Sharp square-root leading term and uniform error (Corollary 8.5, cor:EW-characteristic). -/
 theorem ewCharacteristic (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) (hAR : AffineRegression μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y) :
     ∃ C > (0 : ℝ), ∀ (D : ConditionalUpdate μ ν) (m n : ℕ), 1 ≤ m + n →
@@ -203,7 +203,7 @@ theorem ewCharacteristic (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) (hAR : Affi
           Real.sqrt (2 * Var[id; μ] * Var[id; ν] * (m + n : ℝ) / Real.pi)| ≤
         C * (1 + ((m : ℝ) * Var[id; μ] - (n : ℝ) * Var[id; ν]) ^ 2) / Real.sqrt (m + n : ℝ) := by sorry
 
-/-- Affine regression, proportional centered CGFs and higher cumulants (prop:EW-affine-regression). -/
+/-- Affine regression, proportional centered CGFs and higher cumulants (Proposition 8.2, prop:EW-affine-regression). -/
 theorem regression
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
     (hdom : (0 : ℝ) ∈ interior (integrableExpSet id μ ∩ integrableExpSet id ν)) :
@@ -213,7 +213,7 @@ theorem regression
     (∀ r : ℝ, (centeredCGF (reflectMeasure ν) =ᶠ[𝓝 (0 : ℝ)] fun t => r * centeredCGF μ t) →
       r = Var[id; ν] / Var[id; μ]) := by sorry
 
-/-- Classification at zero nonlinearity and strict positivity under APC (prop:cumulant-dichotomy). -/
+/-- Classification at zero nonlinearity and strict positivity under APC (Proposition 7.2, prop:cumulant-dichotomy). -/
 theorem dichotomy (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
     (hμ : MemLp id 3 μ) (hν : MemLp id 3 ν) :
@@ -224,7 +224,7 @@ theorem dichotomy (D : ConditionalUpdate μ ν)
       (nonlinearityCoeff μ ν = 0 ↔ GaussianOrShiftedGammaPair μ ν)) ∧
     (APC D → 0 < nonlinearityCoeff μ ν) := by sorry
 
-/-- Matching stationary variance bounds throughout the characteristic window (thm:variance). -/
+/-- Matching stationary variance bounds throughout the characteristic window (Theorem 10.1, thm:variance). -/
 theorem kpzVariance (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
     (hdom : (0 : ℝ) ∈ interior (integrableExpSet id μ ∩ integrableExpSet id ν))
@@ -236,7 +236,7 @@ theorem kpzVariance (D : ConditionalUpdate μ ν)
       Var[fun ω => stationary D ω m n; inputMeasure μ ν] ∈
         Icc (c * N ^ (2 / 3 : ℝ)) (C * N ^ (2 / 3 : ℝ)) := by sorry
 
-/-- Both bounds concern the same upper-tail event (thm:tails). -/
+/-- Both bounds concern the same upper-tail event (Theorem 9.1, thm:tails). -/
 theorem upperTail (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x) (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
     (hdom : (0 : ℝ) ∈ interior (integrableExpSet id μ ∩ integrableExpSet id ν))
@@ -250,7 +250,7 @@ theorem upperTail (D : ConditionalUpdate μ ν)
         (∫ η, stationary D η m n ∂inputMeasure μ ν) ≥ t * N ^ (1 / 3 : ℝ)} ∈
         Icc (c * Real.exp (-C * t ^ (3 / 2 : ℝ))) (C * Real.exp (-c * t ^ (3 / 2 : ℝ))) := by sorry
 
-/-- Mean-square and variance bounds from (1,1) on compact characteristic sectors (bf:thm:main). -/
+/-- Mean-square and variance bounds from (1,1) on compact characteristic sectors (Theorem 11.5, bf:thm:main). -/
 theorem pointSource (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
     (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)
@@ -267,7 +267,7 @@ theorem pointSource (D : ConditionalUpdate μ ν)
       Var[fun ω => fromSource D ω z.1 z.2; uniforms] ≤
         C * ((z.1 + z.2 : ℕ) : ℝ) ^ (2 / 3 : ℝ) := by sorry
 
-/-- Shape identification, L² and almost sure convergence along a fixed ray (bf:cor:lln). -/
+/-- Shape identification, L² and almost sure convergence along a fixed ray (Corollary 11.9, bf:cor:lln). -/
 theorem lawOfLargeNumbers (D : ConditionalUpdate μ ν)
     (hnμ : ∀ x : ℝ, μ ≠ Measure.dirac x)
     (hnν : ∀ y : ℝ, ν ≠ Measure.dirac y)

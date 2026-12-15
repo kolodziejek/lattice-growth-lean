@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Stationary KPZ centered cubic MGF bounds and upper-tail moderate deviations
 
-This module completes Section `sec:moderate-deviations` of `manuscript/v4-b/main.tex` under exact
+This module proves Theorem 9.1 (`thm:tails`) of the pinned manuscript under exact
 polymer convexity `PC` and `0 ∈ int(𝒟(μ) ∩ 𝒟(ν))` (`eq:0in_interior`):
 
 1. **Proposition `prop:tails-mgf` (`ConditionalUpdate.characteristic_centered_mgf_bounds`)**:
