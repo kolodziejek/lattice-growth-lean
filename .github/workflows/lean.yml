@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Compare source files with the manuscript tag
-        run: git diff --exit-code manuscript-v4-b -- manuscript/v4-b
+        run: git diff --exit-code manuscript-v6-arxiv1 -- manuscript/v6-arxiv1
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
         with:
           auto-config: 'false'

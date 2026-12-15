@@ -1,14 +1,17 @@
 # Principal results and proof contracts
 
-The four fluctuation results in the [manuscript](../formalization.yaml) and the point-source law of large numbers are checked in Lean. The links below lead to the declarations in `LatticeGrowth.ConditionalUpdate`. The [foundations guide](foundations.md) describes the model and the [proof index](work-packages.md) identifies the supporting modules.
+The following eight results are listed in the order of the [15 December 2026 manuscript](../formalization.yaml). The links open the proofs in the library. All declarations below are in `LatticeGrowth.ConditionalUpdate` except the affine regression characterization in `LatticeGrowth`. See the [foundations guide](foundations.md) for the model and the [proof index](work-packages.md) for dependencies.
 
-| Result | Manuscript label | Lean declaration |
-| --- | --- | --- |
-| Edwards–Wilkinson variance | `prop:EW-variance`, `cor:EW-characteristic` | [`heightVariance_eq_binomial`](../LatticeGrowth/EW/Variance.lean), [`heightVariance_characteristic`](../LatticeGrowth/EW/Characteristic.lean) |
-| Stationary upper-tail moderate deviations | `thm:tails` | [`characteristic_upper_tail_moderate_deviations`](../LatticeGrowth/KPZ/ModerateDeviations.lean) |
-| Stationary characteristic variance | `thm:variance` | [`characteristic_variance_matching`](../LatticeGrowth/KPZ/VarianceLower.lean) |
-| Point-source mean-square and variance bounds | `bf:thm:main` | [`pointSource_shape_bound`](../LatticeGrowth/PointSource/ShapeBound.lean) |
-| Point-source law of large numbers | `bf:cor:lln` | [`pointSource_law_of_large_numbers`](../LatticeGrowth/PointSource/LawOfLargeNumbers.lean) |
+| Manuscript | Result | TeX label | Lean declaration |
+| --- | --- | --- | --- |
+| Proposition 7.2 | Nonlinearity dichotomy | `prop:cumulant-dichotomy` | [`cumulant_dichotomy`](../LatticeGrowth/Stationary/AffineClassification.lean#L674) |
+| Proposition 8.2 | Affine regression | `prop:EW-affine-regression` | [`affineRegression_cumulant_characterization`](../LatticeGrowth/EW/Regression.lean#L826) |
+| Proposition 8.4 | Exact variance formula | `prop:EW-variance` | [`heightVariance_eq_binomial`](../LatticeGrowth/EW/Variance.lean#L101) |
+| Corollary 8.5 | Variance along the characteristic direction | `cor:EW-characteristic` | [`heightVariance_characteristic`](../LatticeGrowth/EW/Characteristic.lean#L88) |
+| Theorem 9.1 | Upper-tail moderate deviations | `thm:tails` | [`characteristic_upper_tail_moderate_deviations`](../LatticeGrowth/KPZ/ModerateDeviations.lean#L861) |
+| Theorem 10.1 | Characteristic variance bounds | `thm:variance` | [`characteristic_variance_matching`](../LatticeGrowth/KPZ/VarianceLower.lean#L219) |
+| Theorem 11.5 | Point-source growth | `bf:thm:main` | [`pointSource_shape_bound`](../LatticeGrowth/PointSource/ShapeBound.lean#L503) |
+| Corollary 11.9 | Law of large numbers | `bf:cor:lln` | [`pointSource_law_of_large_numbers`](../LatticeGrowth/PointSource/LawOfLargeNumbers.lean#L388) |
 
 ## Shared notation
 
@@ -78,7 +81,7 @@ Each expectation uses its corresponding quenched law (`prop:path-tilt-monotonici
 
 ### Nonlinearity and affine regression
 
-**Nonlinearity dichotomy (`prop:cumulant-dichotomy`).** Assume both laws are nondegenerate with finite third absolute moments. Under (C), `cumulant_dichotomy` gives $C_3=\kappa_3(\mu)/a+\kappa_3(\nu)/b\ge0$, where $\kappa_3$ is the third centered moment. The following three conditions are equivalent.
+**Nonlinearity dichotomy (Proposition 7.2, `prop:cumulant-dichotomy`).** Assume both laws are nondegenerate with finite third absolute moments. Under (C), `cumulant_dichotomy` gives $C_3=\kappa_3(\mu)/a+\kappa_3(\nu)/b\ge0$, where $\kappa_3$ is the third centered moment. The following three conditions are equivalent.
 
 1. $C_3=0$.
 2. Every $\theta_u$ with $0<u<1$ is affine on the attainable gap set.
@@ -90,7 +93,7 @@ Approximate polymer convexity (APC) implies strict positivity of $C_3$. Applying
 
 [Convex orthogonality](../LatticeGrowth/Analysis/ConvexOrthogonality.lean) · [Nonlinearity](../LatticeGrowth/Stationary/Nonlinearity.lean) · [Gaussian characterization](../LatticeGrowth/Probability/GaussianCharacterization.lean) · [Gamma characterization](../LatticeGrowth/Probability/GammaCharacterization.lean) · [Dichotomy](../LatticeGrowth/Stationary/AffineClassification.lean) · [Characteristic ratio](../LatticeGrowth/KPZ/TiltSeparation.lean)
 
-**Affine regression (`prop:EW-affine-regression`).** Assume both laws are nondegenerate and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$. Write $\overline K_Z(t)=\log\mathbb E[\exp(t(Z-\mathbb EZ))]$. The theorem `affineRegression_cumulant_characterization` proves equivalence of the following conditions.
+**Affine regression (Proposition 8.2, `prop:EW-affine-regression`).** Assume both laws are nondegenerate and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$. Write $\overline K_Z(t)=\log\mathbb E[\exp(t(Z-\mathbb EZ))]$. The theorem `affineRegression_cumulant_characterization` proves equivalence of the following conditions.
 
 1. The conditional mean satisfies $\mathbb E[X\mid V]=\mathbb EX+p(V-\mathbb EV)$ almost surely (AR).
 2. On a neighborhood of zero, $\overline K_{-Y}=r\overline K_X$ for some $r>0$. The second derivatives force $r=b/a$.
@@ -121,13 +124,13 @@ On the common-uniform coupling, `tilted_variance_exit_lengths` applies the same 
 
 ### Edwards–Wilkinson variance
 
-Under AR and finite second moments, `heightVariance_eq_binomial` proves `prop:EW-variance`. On the axes the variances are $ma$ and $nb$. For every $m,n\ge0$,
+Under AR and finite second moments, `heightVariance_eq_binomial` proves Proposition 8.4 (`prop:EW-variance`). On the axes the variances are $ma$ and $nb$. For every $m,n\ge0$,
 
 $$
 \operatorname{Var}(H_{m,n})=(a+b)\,\mathbb E|B_{m+n}-n|,\qquad B_L\sim\operatorname{Bin}(L,p).
 $$
 
-For nondegenerate laws, `heightVariance_characteristic` (`cor:EW-characteristic`) gives a constant $C=C(\mu,\nu)$ such that for $L=m+n\ge1$,
+For nondegenerate laws, `heightVariance_characteristic` (Corollary 8.5, `cor:EW-characteristic`) gives a constant $C=C(\mu,\nu)$ such that for $L=m+n\ge1$,
 
 $$
 \left|\operatorname{Var}(H_{m,n})-\sqrt{2abL/\pi}\right|
@@ -140,7 +143,7 @@ The proof transfers AR to the averaged update and uses independence of the fresh
 
 ### Stationary upper-tail moderate deviations
 
-Under polymer convexity (PC) and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$, `characteristic_upper_tail_moderate_deviations` proves `thm:tails`. There exist $c,C>0$ such that throughout the zero-tilt characteristic window, for every $N\ge1$ and $1\le t\le cN^{2/3}$,
+Under polymer convexity (PC) and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$, `characteristic_upper_tail_moderate_deviations` proves Theorem 9.1 (`thm:tails`). There exist $c,C>0$ such that throughout the zero-tilt characteristic window, for every $N\ge1$ and $1\le t\le cN^{2/3}$,
 
 $$
 c e^{-Ct^{3/2}}\le\mathbb P(H_{m,n}-\mathbb EH_{m,n}\ge tN^{1/3})\le C e^{-ct^{3/2}} .
@@ -158,7 +161,7 @@ The scalar theorem `exists_upper_tail_of_cubic_mgf` converts these bounds to the
 
 ### Stationary characteristic variance
 
-Under APC and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$, `characteristic_variance_matching` proves `thm:variance`. There exist $c,C>0$ and $N_0\ge1$ such that throughout the zero-tilt characteristic window, for all $N\ge N_0$,
+Under APC and $0\in\operatorname{int}(D(\mu)\cap D(\nu))$, `characteristic_variance_matching` proves Theorem 10.1 (`thm:variance`). There exist $c,C>0$ and $N_0\ge1$ such that throughout the zero-tilt characteristic window, for all $N\ge N_0$,
 
 $$
 cN^{2/3}\le\operatorname{Var}(H_{m,n})\le CN^{2/3}.
@@ -189,14 +192,14 @@ $$
 
 Assume both laws are nondegenerate and satisfy PC and boundary integrability (BI). The interior opposite-tilt domain $\mathcal J$ must be nonempty and can exclude zero.
 
-**Point-source theorem.** For every compact $J_0\subset\mathcal J$, `pointSource_shape_bound` (`bf:thm:main`) gives $C>0$ and $L_0\in\mathbb N$ such that for all $z\in\mathbb N_{>0}^2$ with $L\ge L_0$ and $z_1/z_2\in\chi(J_0)$, the height $H^\square_{o+z}$ is square integrable and
+**Point-source theorem.** For every compact $J_0\subset\mathcal J$, `pointSource_shape_bound` (Theorem 11.5, `bf:thm:main`) gives $C>0$ and $L_0\in\mathbb N$ such that for all $z\in\mathbb N_{>0}^2$ with $L\ge L_0$ and $z_1/z_2\in\chi(J_0)$, the height $H^\square_{o+z}$ is square integrable and
 
 $$
 \mathbb E[(H^\square_{o+z}-\mathfrak f(z))^2]\le CL^{2/3},\qquad
 \operatorname{Var}(H^\square_{o+z})\le CL^{2/3}.
 $$
 
-**Law of large numbers.** Fix $x,y>0$ and $\lambda\in\mathcal J$ with $x/y=\chi(\lambda)$. Then `pointSource_law_of_large_numbers` (`bf:cor:lln`) proves the following limit in $L^2$ and almost surely along natural $N$.
+**Law of large numbers.** Fix $x,y>0$ and $\lambda\in\mathcal J$ with $x/y=\chi(\lambda)$. Then `pointSource_law_of_large_numbers` (Corollary 11.9, `bf:cor:lln`) proves the following limit in $L^2$ and almost surely along natural $N$.
 
 $$
 \frac{H^\square_{\lfloor Nx\rfloor,\lfloor Ny\rfloor}}{N}

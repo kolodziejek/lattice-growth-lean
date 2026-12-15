@@ -4,7 +4,7 @@
 
 The principal-results milestone is complete. For maintenance, start from the
 [proof index](docs/work-packages.md) and compare the affected declarations
-with the [pinned working manuscript](manuscript/README.md). The source hashes
+with the [pinned 15 December manuscript](manuscript/README.md). The source hashes
 in this private checkout are checked by `scripts/check.sh`. The distributable
 formalization can be verified separately with `scripts/check-lean.sh`.
 
@@ -39,7 +39,7 @@ The PR handoff names the exported declarations, gives the verification command a
 
 ## Public release preparation
 
-This development repository contains a working draft with editorial material.
+This private repository includes the manuscript and earlier editorial history.
 Keep it private. After committing and verifying the release, export a clean
 directory with `python3 scripts/export-source.py ../lattice-growth-release`.
 This copies the checked code, documentation, build pins, metadata and license

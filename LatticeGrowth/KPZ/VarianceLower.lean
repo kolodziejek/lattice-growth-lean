@@ -10,7 +10,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Stationary characteristic variance lower bound and full matching variance theorem
 
-This module completes Theorem `thm:variance` (`eq:variance-matching`) on the zero-tilt
+This module completes Theorem 10.1 (`thm:variance`) (`eq:variance-matching`) on the zero-tilt
 characteristic window (`def:window`, `eq:window`):
 
 1. **`ConditionalUpdate.characteristic_upward_deviation_prob`**: combines the mixed-field
@@ -18,7 +18,7 @@ characteristic window (`def:window`, `eq:window`):
    finite-prefix vertical boundary change of measure and Cauchy–Schwarz event transfer
    (`LatticeGrowth.Stationary.PrefixBoundaryTilt`) to obtain a strictly positive uniform lower bound
    on the upward-deviation probability
-   `ℙ(H_{m,n} - 𝔼[H_{m,n}] ≥ b N^{1/3}) ≥ p₀` (`E_4` in `manuscript/v4-b/main.tex`) under the
+   `ℙ(H_{m,n} - 𝔼[H_{m,n}] ≥ b N^{1/3}) ≥ p₀` (`E_4` in the pinned manuscript) under the
    original stationary law `inputMeasure μ ν`.
 2. **`ConditionalUpdate.characteristic_variance_lower`**: integrates the squared centered height
    `(H_{m,n} - 𝔼[H_{m,n}])^2` over the upward-deviation event `E_4` to establish the matching

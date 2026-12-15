@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Classification of affine conditional updates and Proposition `prop:cumulant-dichotomy`
 
-This module completes Proposition `prop:cumulant-dichotomy` (`manuscript/v4-b/main.tex`) under the
+This module completes Proposition 7.2 (`prop:cumulant-dichotomy`) under the
 exact manuscript hypotheses: nondegenerate boundary laws `μ, ν` with finite third absolute moments
 (`MemLp id 3`) and microscopic convexity `(C)` (with no exponential moment assumptions).
 

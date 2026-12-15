@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: "KPZ and Edwards–Wilkinson fluctuation bounds for lattice growth"
+  name: "KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models"
   description: >-
     A local rule for growing a random height field on the square lattice
     resamples two independent increments conditional on their difference.
@@ -10,11 +10,11 @@ project:
     Under affine regression with finite second moments, a binomial formula gives
     stationary variance of order N^(1/2) along the characteristic direction for
     nondegenerate increments. Under approximate polymer convexity and local
-    exponential moments the
-    variance in the characteristic window has order N^(2/3). With the same
-    moment assumptions, exact polymer convexity gives matching upper-tail
-    bounds with exponent 3/2. For growth from a single source, a mean-square bound around
-    the deterministic shape yields a law of large numbers along
+    exponential moments the variance in the characteristic window has
+    order N^(2/3). With the same moment assumptions, exact polymer convexity
+    gives matching upper-tail bounds with exponent 3/2. For growth from a
+    single source, a mean-square bound around the deterministic shape
+    yields a law of large numbers along
     characteristic rays. The development also characterizes affine
     regression by cumulants and classifies the convex rules with
     vanishing nonlinearity.
@@ -41,13 +41,14 @@ sources:
         orcid: "0000-0002-4226-400X"
     type: "paper"
     relationship: "formalizes"
-    id: "sha256:389e07fc2bc42ede90a105c6fc6a4fd79d3100ce44624341962987868f93648f"
+    id: "sha256:c7d226efa626939a1322b758af287f025a1a02f570fd498bda3f3e428fd77197"
     location: >-
-      Private working manuscript of 11 December 2026, snapshot manuscript-v4-b.
-      The identifier hashes the TeX source. The alignment below uses its labels.
+      Manuscript prepared for arXiv on 15 December 2026, pinned as
+      manuscript-v6-arxiv1. The identifier hashes manuscript.tex.
+      The alignment gives the printed result numbers and TeX labels.
     license: "unknown"
     note: >-
-      The draft supplied the statements and proof strategies. Kołodziejek
+      The paper supplied the statements and proof strategies. Kołodziejek
       directed the formalization. The other names above credit the paper.
       The software license grants no rights to the manuscript or bibliography.
 
@@ -106,7 +107,7 @@ review:
   status: "agent-reviewed"
   reviewers: ["OpenAI Codex agents"]
   notes: >-
-    Agents compared public types and definitions with the draft and
+    Agents compared public types and definitions with the pinned manuscript and
     checked importing clients, the library's transitive axiom dependencies
     and Lean kernel replay. This records automated review under human
     supervision. No independent human review is claimed.
@@ -137,7 +138,31 @@ alignment:
     m,n ≥ 0 with c₀N ≤ max(m,n) ≤ C₀N and |ma−nb| ≤ A N^(2/3). Fix
     0 < c₀ ≤ C₀ and A ≥ 0 before choosing constants uniform in the window.
   statements:
-    - source: "prop:EW-variance"
+    - source: "Proposition 7.2 (prop:cumulant-dichotomy)"
+      lean: "LatticeGrowth.ConditionalUpdate.cumulant_dichotomy"
+      module: "LatticeGrowth.Stationary.AffineClassification"
+      status: "proved"
+      note: >-
+        Assume finite third absolute moments. For convex continuous quantile
+        slices on an interval of attainable gaps (C), the third-order
+        combination κ₃(μ)/a + κ₃(ν)/b is nonnegative. It vanishes exactly
+        when every slice is affine, equivalently when the laws are both
+        Gaussian or are translated gamma laws of opposite signs with common
+        scale, allowing simultaneous reflection. Lean parametrizes gamma
+        laws by rate, the reciprocal of scale. Under APC the combination
+        is strictly positive. This result needs no exponential moment
+        assumption.
+    - source: "Proposition 8.2 (prop:EW-affine-regression)"
+      lean: "LatticeGrowth.affineRegression_cumulant_characterization"
+      module: "LatticeGrowth.EW.Regression"
+      status: "proved"
+      note: >-
+        With exponential moments near zero, affine conditional mean of X
+        given X−Y is equivalent to proportional centered cumulant-generating
+        functions of −Y and X near zero, with ratio b/a. Equivalently,
+        κₖ(μ)/a + (−1)^(k+1) κₖ(ν)/b vanishes for every k ≥ 3.
+        A single third-order equality does not suffice in general.
+    - source: "Proposition 8.4 (prop:EW-variance)"
       lean: "LatticeGrowth.ConditionalUpdate.heightVariance_eq_binomial"
       module: "LatticeGrowth.EW.Variance"
       status: "proved"
@@ -149,7 +174,7 @@ alignment:
         axes and the origin and uses no curvature assumption. This exact
         formula also holds with degenerate laws. When a and b are both
         zero, Lean uses zero for the ratio and the prefactor is zero.
-    - source: "cor:EW-characteristic"
+    - source: "Corollary 8.5 (cor:EW-characteristic)"
       lean: "LatticeGrowth.ConditionalUpdate.heightVariance_characteristic"
       module: "LatticeGrowth.EW.Characteristic"
       status: "proved"
@@ -158,16 +183,7 @@ alignment:
         approximating the variance by √(2abL/π) is at most
         C(1+(ma−nb)²)/√L. The constant works for every supported update.
         Lean includes the axes in addition to the paper's positive endpoints.
-    - source: "thm:variance"
-      lean: "LatticeGrowth.ConditionalUpdate.characteristic_variance_matching"
-      module: "LatticeGrowth.KPZ.VarianceLower"
-      status: "proved"
-      note: >-
-        Under approximate polymer convexity (APC) and exponential moments
-        near zero for both laws, c N^(2/3) ≤ Var(H(m,n)) ≤ C N^(2/3)
-        throughout the stationary window for all sufficiently large real N.
-        The constants are positive and fixed before N and the endpoint.
-    - source: "thm:tails"
+    - source: "Theorem 9.1 (thm:tails)"
       lean: "LatticeGrowth.ConditionalUpdate.characteristic_upper_tail_moderate_deviations"
       module: "LatticeGrowth.KPZ.ModerateDeviations"
       status: "proved"
@@ -177,7 +193,16 @@ alignment:
         lies between c exp(−C t^(3/2)) and C exp(−c t^(3/2)) throughout
         that window for real N ≥ 1 and 1 ≤ t ≤ c N^(2/3). Both inequalities
         concern the same upper-tail event, including equality at the threshold.
-    - source: "bf:thm:main"
+    - source: "Theorem 10.1 (thm:variance)"
+      lean: "LatticeGrowth.ConditionalUpdate.characteristic_variance_matching"
+      module: "LatticeGrowth.KPZ.VarianceLower"
+      status: "proved"
+      note: >-
+        Under approximate polymer convexity (APC) and exponential moments
+        near zero for both laws, c N^(2/3) ≤ Var(H(m,n)) ≤ C N^(2/3)
+        throughout the stationary window for all sufficiently large real N.
+        The constants are positive and fixed before N and the endpoint.
+    - source: "Theorem 11.5 (bf:thm:main)"
       lean: "LatticeGrowth.ConditionalUpdate.pointSource_shape_bound"
       module: "LatticeGrowth.PointSource.ShapeBound"
       status: "proved"
@@ -192,7 +217,7 @@ alignment:
         and its variance are at most C L^(2/3) for all sufficiently large
         L=z₁+z₂. Lean allows arbitrary compact J₀, including the paper's
         nontrivial compact intervals.
-    - source: "bf:cor:lln"
+    - source: "Corollary 11.9 (bf:cor:lln)"
       lean: "LatticeGrowth.ConditionalUpdate.pointSource_law_of_large_numbers"
       module: "LatticeGrowth.PointSource.LawOfLargeNumbers"
       status: "proved"
@@ -203,27 +228,3 @@ alignment:
         surely to f(x,y)=xKμ′(λ)+yKν′(−λ). Both coordinates are eventually
         positive. The real-valued sequence uses zero for exterior axes,
         while the extended field there takes the manuscript's value −∞.
-    - source: "prop:EW-affine-regression"
-      lean: "LatticeGrowth.affineRegression_cumulant_characterization"
-      module: "LatticeGrowth.EW.Regression"
-      status: "proved"
-      note: >-
-        With exponential moments near zero, affine conditional mean of X
-        given X−Y is equivalent to proportional centered cumulant-generating
-        functions of −Y and X near zero, with ratio b/a. Equivalently,
-        κₖ(μ)/a + (−1)^(k+1) κₖ(ν)/b vanishes for every k ≥ 3.
-        A single third-order equality does not suffice in general.
-    - source: "prop:cumulant-dichotomy"
-      lean: "LatticeGrowth.ConditionalUpdate.cumulant_dichotomy"
-      module: "LatticeGrowth.Stationary.AffineClassification"
-      status: "proved"
-      note: >-
-        Assume finite third absolute moments. For convex continuous quantile
-        slices on an interval of attainable gaps (C), the third-order
-        combination κ₃(μ)/a + κ₃(ν)/b is nonnegative. It vanishes exactly
-        when every slice is affine, equivalently when the laws are both
-        Gaussian or are translated gamma laws of opposite signs with common
-        scale, allowing simultaneous reflection. Lean parametrizes gamma
-        laws by rate, the reciprocal of scale. Under APC the combination
-        is strictly positive. This result needs no exponential moment
-        assumption.
