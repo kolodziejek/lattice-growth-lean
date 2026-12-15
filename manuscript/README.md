@@ -4,14 +4,11 @@
 
 Bartosz Kołodziejek, Evan Sorensen and Xiaolin Zeng
 
-The eight principal results in the [Lean comparison](../README.md#eight-checked-statements) correspond to the **15 December 2026 manuscript prepared for arXiv**. The Git tag `manuscript-v6-arxiv1` pins the files. The suffix identifies the authors’ submission copy. A public arXiv identifier can be added separately when assigned.
+The [eight formalized results](../README.md#eight-checked-statements) follow the numbering in the manuscript of **15 December 2026**. The tag [`manuscript-v6-arxiv1`](https://github.com/kolodziejek/lattice-growth-lean/tree/manuscript-v6-arxiv1/manuscript/v6-arxiv1) identifies the exact [TeX source](v6-arxiv1/manuscript.tex) and [bibliography](v6-arxiv1/Biblio.bib).
 
-| Pinned source | File supplied by the authors |
-| --- | --- |
-| [manuscript.tex](v6-arxiv1/manuscript.tex) | `main_v6_arXiv1.tex` |
-| [Biblio.bib](v6-arxiv1/Biblio.bib) | `Biblio(7).bib` |
+## Build the paper
 
-Both files retain their original bytes. The local filenames let `\bibliography{Biblio}` resolve directly. To check the [SHA-256 manifest](v6-arxiv1/SHA256SUMS) and typeset the 90-page paper with TeX Live, run from the repository root
+To check the [SHA-256 manifest](v6-arxiv1/SHA256SUMS) and typeset the 90-page paper with TeX Live, run from the repository root
 
 ```sh
 shasum -a 256 -c manuscript/v6-arxiv1/SHA256SUMS
@@ -38,4 +35,4 @@ The numbers and pages below come from the compiled TeX. Links in the first colum
 
 ## Rights
 
-The Apache-2.0 licence covers the formalization and project documentation. The manuscript and bibliography retain their own rights and are excluded from the standalone Lean distribution.
+The Apache-2.0 licence covers the formalization and project documentation. The manuscript and bibliography retain their own rights.
