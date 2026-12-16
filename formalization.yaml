@@ -178,8 +178,10 @@ alignment:
       module: "LatticeGrowth.EW.Characteristic"
       status: "proved"
       note: >-
-        Under the same assumptions, with L=m+n ≥ 1, the absolute error in
-        approximating the variance by √(2abL/π) is at most
+        Assume both boundary laws μ and ν are nondegenerate with finite
+        second moments and that the regression of X on X−Y is affine.
+        For L=m+n ≥ 1, the absolute error in approximating the variance
+        of H(m,n) by √(2abL/π) is at most
         C(1+(ma−nb)²)/√L. The constant works for every supported update.
         Lean includes the axes in addition to the paper's positive endpoints.
     - source: "Theorem 9.1 (thm:tails)"
