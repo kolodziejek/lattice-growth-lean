@@ -1,8 +1,8 @@
 # Lattice growth in Lean 4
 
-This repository formalizes eight principal results of *KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models* by Bartosz Kołodziejek, Evan Sorensen and Xiaolin Zeng.
+This repository formalizes eight principal results of [*KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models*](https://arxiv.org/abs/2612.24334) by Bartosz Kołodziejek, Evan Sorensen and Xiaolin Zeng.
 
-The statement numbers refer to the [15 December 2026 manuscript](https://github.com/kolodziejek/lattice-growth-lean/tree/main/manuscript), pinned as `manuscript-v6-arxiv1`.
+The proofs and statement numbers correspond to [arXiv:2612.24334v1](https://arxiv.org/abs/2612.24334v1) (15 December 2026). The [manuscript index](https://github.com/kolodziejek/lattice-growth-lean/tree/main/manuscript) links each TeX statement to its Lean proof.
 
 [Model and assumptions](docs/foundations.md) · [Precise statements](docs/results.md) · [Proof index](docs/work-packages.md) · [Verification](docs/verification.md) · [Contributing](https://github.com/kolodziejek/lattice-growth-lean/blob/main/CONTRIBUTING.md)
 
@@ -38,4 +38,4 @@ The [verification guide](docs/verification.md) covers the manuscript checksums, 
 
 Bartosz Kołodziejek directed the formalization. OpenAI Codex and Carbon 4 agents developed and checked the Lean proofs. The [project metadata](formalization.yaml) records the automated review and differences between the formal proofs and the manuscript.
 
-The formalization and project documentation are licensed under [Apache-2.0](LICENSE). The manuscript and bibliography retain their own rights.
+The formalization and project documentation are licensed under [Apache-2.0](LICENSE). The [paper](https://arxiv.org/abs/2612.24334v1) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

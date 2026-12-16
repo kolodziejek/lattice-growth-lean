@@ -40,16 +40,16 @@ sources:
         orcid: "0000-0002-4226-400X"
     type: "paper"
     relationship: "formalizes"
-    id: "sha256:f63284d1bbf86c92a28c2bf1793040c6fe6377739a1ee5ce3713b3010043ebaa"
+    id: "https://arxiv.org/abs/2612.24334v1"
     location: >-
-      Manuscript of 15 December 2026, pinned as
-      manuscript-v6-arxiv1. The identifier hashes manuscript.tex.
+      arXiv:2612.24334v1, 15 December 2026, Sections 7–11.
       The alignment gives the printed result numbers and TeX labels.
-    license: "unknown"
+    license: "CC-BY-4.0"
     note: >-
+      The TeX source at tag manuscript-v6-arxiv1 matches the arXiv v1 source.
+      Its SHA-256 digest is f63284d1bbf86c92a28c2bf1793040c6fe6377739a1ee5ce3713b3010043ebaa.
       The paper supplied the statements and proof strategies. Kołodziejek
-      directed the formalization. The other names above credit the paper.
-      The software license grants no rights to the manuscript or bibliography.
+      directed the formalization. All three authors are credited for the paper.
 
 related_formalizations: []
 
