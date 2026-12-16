@@ -4,7 +4,11 @@
 
 Bartosz Kołodziejek, Evan Sorensen and Xiaolin Zeng
 
-The [eight formalized results](../README.md#eight-checked-statements) follow the numbering in the manuscript of **15 December 2026**. The tag [`manuscript-v6-arxiv1`](https://github.com/kolodziejek/lattice-growth-lean/tree/manuscript-v6-arxiv1/manuscript/v6-arxiv1) identifies the exact [TeX source](v6-arxiv1/manuscript.tex) and [bibliography](v6-arxiv1/Biblio.bib).
+[arXiv:2612.24334v1](https://arxiv.org/abs/2612.24334v1) · [PDF](https://arxiv.org/pdf/2612.24334v1) · [DOI](https://doi.org/10.48550/arXiv.2612.24334)
+
+The [eight formalized results](../README.md#eight-checked-statements) follow the numbering of the first arXiv version, submitted on 15 December 2026. The tag [`manuscript-v6-arxiv1`](https://github.com/kolodziejek/lattice-growth-lean/tree/manuscript-v6-arxiv1/manuscript/v6-arxiv1) identifies the exact [TeX source](v6-arxiv1/manuscript.tex) and [bibliography](v6-arxiv1/Biblio.bib).
+
+The pinned TeX file is byte-for-byte identical to `main_v6_arXiv1.tex` in the [arXiv v1 source archive](https://arxiv.org/src/2612.24334v1). The repository includes the BibTeX database for rebuilding the bibliography.
 
 ## Build the paper
 
@@ -35,4 +39,4 @@ The numbers and pages below come from the compiled TeX. Links in the first colum
 
 ## Rights
 
-The Apache-2.0 licence covers the formalization and project documentation. The manuscript and bibliography retain their own rights.
+The Apache-2.0 licence covers the formalization and project documentation. The authors released the paper under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
