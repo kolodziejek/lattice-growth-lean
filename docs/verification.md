@@ -1,5 +1,15 @@
 # Verifying the lattice-growth results
 
+## Palomar verification
+
+On 16 December 2026, [Palomar’s verification run](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49781574347) passed for all eight declarations in the [pinned comparison configuration](https://github.com/kolodziejek/lattice-growth-lean/blob/4545ce2e6a7de7c01c07ed89fa5ac7096815016d/comparator.json). To reproduce the checks below on the same source, start with a fresh checkout.
+
+```sh
+git clone https://github.com/kolodziejek/lattice-growth-lean.git
+cd lattice-growth-lean
+git switch --detach 4545ce2e6a7de7c01c07ed89fa5ac7096815016d
+```
+
 ## What the comparison checks
 
 [Challenge.lean](../Challenge.lean) defines the model directly using mathlib. It fixes a Markov kernel for the conditional distribution of the first boundary increment given the difference. It requires the kernel to be supported on the correct fiber at every attainable gap, including negligible gaps. All eight theorem statements use this choice wherever an update is needed.
