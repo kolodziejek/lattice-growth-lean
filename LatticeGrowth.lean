@@ -1,5 +1,6 @@
 module
 
+public import LatticeGrowth.Analysis.ConvexExponential
 public import LatticeGrowth.Analysis.ConvexOrthogonality
 public import LatticeGrowth.Analysis.CubicMGF
 public import LatticeGrowth.Analysis.ExitCGFExpansion
@@ -30,6 +31,7 @@ public import LatticeGrowth.PointSource.Cut
 public import LatticeGrowth.PointSource.Field
 public import LatticeGrowth.PointSource.LawOfLargeNumbers
 public import LatticeGrowth.PointSource.Recursion
+public import LatticeGrowth.PointSource.RewardMoments
 public import LatticeGrowth.PointSource.Shape
 public import LatticeGrowth.PointSource.ShapeBound
 public import LatticeGrowth.PointSource.StationaryInput
