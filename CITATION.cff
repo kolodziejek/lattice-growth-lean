@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "Use this citation for the Lean 4 formalization. Cite the paper listed under references for the mathematical results."
+type: software
+title: "Lean 4 formalization of “KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models”"
+authors:
+  - family-names: "Kołodziejek"
+    given-names: "Bartosz"
+    orcid: "https://orcid.org/0000-0002-5220-9012"
+version: "1"
+date-released: "2026-12-19"
+commit: "4545ce2e6a7de7c01c07ed89fa5ac7096815016d"
+url: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000089&version=1"
+repository-code: "https://github.com/kolodziejek/lattice-growth-lean"
+identifiers:
+  - type: other
+    value: "PALOMAR-2026-12-19-000089"
+    description: "Palomar registry identifier"
+license: Apache-2.0
+references:
+  - type: unpublished
+    title: "KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models"
+    authors:
+      - family-names: "Kołodziejek"
+        given-names: "Bartosz"
+        orcid: "https://orcid.org/0000-0002-5220-9012"
+      - family-names: "Sorensen"
+        given-names: "Evan"
+        orcid: "https://orcid.org/0000-0003-2987-0889"
+      - family-names: "Zeng"
+        given-names: "Xiaolin"
+        orcid: "https://orcid.org/0000-0002-4226-400X"
+    year: 2026
+    url: "https://arxiv.org/abs/2612.24334v1"

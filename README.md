@@ -1,12 +1,14 @@
 # Lattice growth in Lean 4
 
+[![Palomar registration](https://data.palomar-registry.org/badges/PALOMAR-2026-12-19-000089.svg)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000089)
+
 This repository formalizes eight principal results of [*KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models*](https://arxiv.org/abs/2612.24334) by Bartosz Kołodziejek, Evan Sorensen and Xiaolin Zeng.
 
 The proofs and statement numbers correspond to [arXiv:2612.24334v1](https://arxiv.org/abs/2612.24334v1) (15 December 2026). The [manuscript index](https://github.com/kolodziejek/lattice-growth-lean/tree/main/manuscript) links each TeX statement to its Lean proof.
 
-[Palomar verified all eight statements](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49781574347) at [commit `4545ce2`](https://github.com/kolodziejek/lattice-growth-lean/tree/4545ce2e6a7de7c01c07ed89fa5ac7096815016d).
+[Palomar v1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000089&version=1) records the verification of all eight statements at [commit `4545ce2`](https://github.com/kolodziejek/lattice-growth-lean/tree/4545ce2e6a7de7c01c07ed89fa5ac7096815016d).
 
-[Model and assumptions](docs/foundations.md) · [Precise statements](docs/results.md) · [Proof index](docs/work-packages.md) · [Verification](docs/verification.md) · [Contributing](https://github.com/kolodziejek/lattice-growth-lean/blob/main/CONTRIBUTING.md)
+[Model and assumptions](docs/foundations.md) · [Precise statements](docs/results.md) · [Proof index](docs/work-packages.md) · [Verification](docs/verification.md) · [Cite this as](#cite-this-as) · [Contributing](https://github.com/kolodziejek/lattice-growth-lean/blob/main/CONTRIBUTING.md)
 
 ## Eight checked statements
 
@@ -35,6 +37,16 @@ scripts/check-lean.sh
 The check builds the library and solution with warnings as errors, audits their dependencies and compiles the separate statement file. **Only `Challenge.lean` contains deliberate proof holes**, one per statement. It imports mathlib directly. The proved solution never imports the challenge. The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 The [verification guide](docs/verification.md) covers the manuscript checksums, Lean kernel replay and independent comparison on Linux.
+
+## Cite this as
+
+**Lean formalization**<br>
+Bartosz Kołodziejek (2026). *Lean 4 formalization of “KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models”*. [PALOMAR-2026-12-19-000089, version 1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000089&version=1).
+
+**Paper**<br>
+Bartosz Kołodziejek, Evan Sorensen and Xiaolin Zeng (2026). *KPZ and Edwards-Wilkinson scale fluctuation bounds for a generalized class of lattice growth models*. [arXiv:2612.24334v1](https://arxiv.org/abs/2612.24334v1).
+
+GitHub’s **Cite this repository** menu provides BibTeX and APA citations for the formalization from [CITATION.cff](CITATION.cff).
 
 ## Source and credit
 
